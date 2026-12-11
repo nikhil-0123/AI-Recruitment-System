@@ -1,0 +1,18 @@
+{
+  "id": "FX-R-14",
+  "name": "Ethan Brooks",
+  "email": "ethan.brooks@example.com",
+  "phone": "+1-214-555-0155",
+  "skills": [
+    "C#",
+    ".NET",
+    "ASP.NET",
+    "SQL Server",
+    "Azure",
+    "Docker",
+    "Microservices"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 5.0,
+  "role": "Backend .NET Engineer"
+}

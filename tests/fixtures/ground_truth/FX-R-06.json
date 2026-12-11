@@ -1,0 +1,17 @@
+{
+  "id": "FX-R-06",
+  "name": "Elena Petrova",
+  "email": "elena.petrova@example.com",
+  "phone": "+1-646-555-0183",
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "Kafka",
+    "PostgreSQL",
+    "Docker",
+    "Kubernetes"
+  ],
+  "education": null,
+  "experience_years": 4.0,
+  "role": "Backend Engineer"
+}

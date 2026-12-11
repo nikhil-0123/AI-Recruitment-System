@@ -1,0 +1,18 @@
+{
+  "id": "FX-R-10",
+  "name": "Rohan Kulkarni",
+  "email": "rohan.kulkarni@example.in",
+  "phone": "+91-98201-55432",
+  "skills": [
+    "Python",
+    "Django",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "AWS",
+    "REST API"
+  ],
+  "education": "Bachelor of Technology",
+  "experience_years": 4.0,
+  "role": "Backend Engineer"
+}

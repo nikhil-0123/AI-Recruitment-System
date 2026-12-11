@@ -1,0 +1,15 @@
+{
+  "id": "FX-R-09",
+  "name": "Noah Williams",
+  "email": "noah.williams@example.com",
+  "phone": null,
+  "skills": [
+    "Python",
+    "Flask",
+    "SQLite",
+    "Git"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 1.0,
+  "role": "Junior Backend Developer"
+}

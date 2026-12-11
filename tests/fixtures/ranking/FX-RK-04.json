@@ -1,0 +1,160 @@
+{
+  "scenario_id": "FX-RK-04",
+  "job_id": "FX-JD-05",
+  "job_title": "Full Stack Engineer",
+  "required_skills": [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "PostgreSQL",
+    "Docker",
+    "AWS",
+    "GraphQL"
+  ],
+  "experience_required": 4,
+  "education_required": "Bachelor of Science",
+  "expected_top_candidate": "FX-R-02",
+  "candidates": [
+    {
+      "candidate_id": "FX-R-02",
+      "name": "Maya Lin",
+      "skills": [
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Node.js",
+        "PostgreSQL",
+        "Docker",
+        "AWS",
+        "GraphQL"
+      ],
+      "experience_years": 6.0,
+      "education": "Master of Science"
+    },
+    {
+      "candidate_id": "FX-R-13",
+      "name": "Olivia Martinez",
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Docker",
+        "Git"
+      ],
+      "experience_years": 3.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-20",
+      "name": "Marcus Reid",
+      "skills": [
+        "Ruby",
+        "Ruby on Rails",
+        "JavaScript",
+        "React",
+        "PostgreSQL",
+        "Redis",
+        "Docker",
+        "AWS"
+      ],
+      "experience_years": 5.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-11",
+      "name": "Hannah Abbott",
+      "skills": [
+        "TypeScript",
+        "React",
+        "Vue",
+        "Vite",
+        "GraphQL"
+      ],
+      "experience_years": 4.5,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-01",
+      "name": "Aarav Sharma",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Redis"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-10",
+      "name": "Rohan Kulkarni",
+      "skills": [
+        "Python",
+        "Django",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "AWS"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Technology"
+    },
+    {
+      "candidate_id": "FX-R-05",
+      "name": "Daniel Kim",
+      "skills": [
+        "Python",
+        "Go",
+        "AWS",
+        "Docker",
+        "Kubernetes",
+        "PostgreSQL"
+      ],
+      "experience_years": 7.0,
+      "education": "Bachelor of Engineering"
+    },
+    {
+      "candidate_id": "FX-R-03",
+      "name": "Liam O'Connor",
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Redux",
+        "CSS3"
+      ],
+      "experience_years": 3.0,
+      "education": "Bachelor of Arts"
+    },
+    {
+      "candidate_id": "FX-R-09",
+      "name": "Noah Williams",
+      "skills": [
+        "Python",
+        "Flask",
+        "SQLite",
+        "Git"
+      ],
+      "experience_years": 1.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-18",
+      "name": "Arjun Mehta",
+      "skills": [
+        "JavaScript",
+        "React",
+        "HTML5",
+        "CSS3",
+        "Git"
+      ],
+      "experience_years": 0.5,
+      "education": "Bachelor of Technology"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "FX-R-19",
+  "name": "Zoe Bennett",
+  "email": "zoe.bennett@example.com",
+  "phone": "+1-503-555-0128",
+  "skills": [
+    "Python",
+    "FastAPI",
+    "Celery",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "LLM",
+    "Ruff",
+    "Mypy"
+  ],
+  "education": "Master of Science",
+  "experience_years": 4.0,
+  "role": "Python Backend & AI Engineer"
+}

@@ -1,0 +1,4 @@
+Title: DevOps Engineer
+Requirements: 4+ years managing cloud infrastructure on AWS with Docker, Kubernetes, Terraform, CI/CD, Linux, and Prometheus.
+Education: Bachelor of Engineering or Computer Science.
+Responsibilities: Maintain production Kubernetes clusters and automated deployment pipelines.

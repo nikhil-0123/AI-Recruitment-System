@@ -1,0 +1,13 @@
+{
+  "id": "FX-JD-09",
+  "title": "Entry-Level Software Engineer",
+  "role_type": "Entry-level role",
+  "experience_required": 0,
+  "education_required": "Bachelor of Technology",
+  "skills": [
+    "Python",
+    "JavaScript",
+    "React",
+    "Git"
+  ]
+}

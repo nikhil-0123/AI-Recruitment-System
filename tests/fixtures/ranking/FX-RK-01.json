@@ -1,0 +1,83 @@
+{
+  "scenario_id": "FX-RK-01",
+  "job_id": "FX-JD-01",
+  "job_title": "Senior Backend Developer",
+  "required_skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "Redis"
+  ],
+  "experience_required": 3,
+  "education_required": "Bachelor of Science",
+  "expected_top_candidate": "FX-R-01",
+  "candidates": [
+    {
+      "candidate_id": "FX-R-01",
+      "name": "Aarav Sharma",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Redis",
+        "Git"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-19",
+      "name": "Zoe Bennett",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "Celery",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "experience_years": 4.0,
+      "education": "Master of Science"
+    },
+    {
+      "candidate_id": "FX-R-10",
+      "name": "Rohan Kulkarni",
+      "skills": [
+        "Python",
+        "Django",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "AWS"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Technology"
+    },
+    {
+      "candidate_id": "FX-R-09",
+      "name": "Noah Williams",
+      "skills": [
+        "Python",
+        "Flask",
+        "SQLite",
+        "Git"
+      ],
+      "experience_years": 1.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-03",
+      "name": "Liam O'Connor",
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Redux",
+        "CSS3"
+      ],
+      "experience_years": 3.0,
+      "education": "Bachelor of Arts"
+    }
+  ]
+}

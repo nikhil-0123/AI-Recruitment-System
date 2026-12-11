@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-15",
+  "name": "Ananya Iyer",
+  "email": "ananya.iyer@example.com",
+  "phone": "+91-98450-11223",
+  "skills": [
+    "Python",
+    "SQL",
+    "Apache Spark",
+    "Airflow",
+    "Snowflake",
+    "BigQuery",
+    "AWS",
+    "Docker"
+  ],
+  "education": "Bachelor of Technology",
+  "experience_years": 4.0,
+  "role": "Data Engineer"
+}

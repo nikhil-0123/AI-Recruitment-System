@@ -1,0 +1,18 @@
+{
+  "id": "FX-JD-05",
+  "title": "Full Stack Engineer",
+  "role_type": "Full Stack",
+  "experience_required": 4,
+  "education_required": "Bachelor of Science",
+  "skills": [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "PostgreSQL",
+    "Docker",
+    "AWS",
+    "GraphQL",
+    "Git"
+  ]
+}

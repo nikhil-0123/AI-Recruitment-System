@@ -1,0 +1,86 @@
+{
+  "scenario_id": "FX-RK-03",
+  "job_id": "FX-JD-03",
+  "job_title": "Data Scientist",
+  "required_skills": [
+    "Python",
+    "SQL",
+    "Machine Learning",
+    "Data Science",
+    "PyTorch",
+    "Scikit-learn",
+    "Pandas"
+  ],
+  "experience_required": 3,
+  "education_required": "Master of Science",
+  "expected_top_candidate": "FX-R-04",
+  "candidates": [
+    {
+      "candidate_id": "FX-R-04",
+      "name": "Priya Nair",
+      "skills": [
+        "Python",
+        "SQL",
+        "Machine Learning",
+        "Data Science",
+        "PyTorch",
+        "Scikit-learn",
+        "Pandas",
+        "NumPy"
+      ],
+      "experience_years": 5.0,
+      "education": "Master of Technology"
+    },
+    {
+      "candidate_id": "FX-R-08",
+      "name": "Sophia Chen",
+      "skills": [
+        "Python",
+        "PyTorch",
+        "TensorFlow",
+        "LLM",
+        "RAG",
+        "LangChain"
+      ],
+      "experience_years": 5.0,
+      "education": "PhD"
+    },
+    {
+      "candidate_id": "FX-R-15",
+      "name": "Ananya Iyer",
+      "skills": [
+        "Python",
+        "SQL",
+        "Apache Spark",
+        "Airflow",
+        "Snowflake"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Technology"
+    },
+    {
+      "candidate_id": "FX-R-01",
+      "name": "Aarav Sharma",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-07",
+      "name": "Carlos Mendez",
+      "skills": [
+        "Python",
+        "Pytest",
+        "Playwright",
+        "Cypress"
+      ],
+      "experience_years": 3.5,
+      "education": "Bachelor of Science"
+    }
+  ]
+}

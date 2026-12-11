@@ -1,0 +1,18 @@
+{
+  "id": "FX-R-11",
+  "name": "Hannah Abbott",
+  "email": "hannah.abbott@example.com",
+  "phone": "+1-617-555-0133",
+  "skills": [
+    "TypeScript",
+    "React",
+    "Vue",
+    "Vite",
+    "Sass",
+    "Bootstrap",
+    "GraphQL"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 4.5,
+  "role": "Frontend Engineer"
+}
