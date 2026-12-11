@@ -21,9 +21,9 @@ class SkillExtractor(BaseExtractor):
                 "skills_master.json"
             )
         self.master_skills = self._load_skills(master_skills_path)
-        # Precompile regex for faster exact word matching
+        # Lookarounds handle names such as C++ and C# that end in punctuation.
         self._compiled_skills = {
-            skill: re.compile(rf"\b{re.escape(skill)}\b", re.IGNORECASE)
+            skill: re.compile(rf"(?<!\w){re.escape(skill)}(?!\w)", re.IGNORECASE)
             for skill in self.master_skills
         }
 

@@ -35,7 +35,7 @@ def test_skill_extractor():
     text = """
     I am proficient in Python, Java, and React.
     I also have some experience with Docker and AWS.
-    I do not know c++.
+    I do not know c++ or c#.
     """
     extractor = SkillExtractor()
     skills = extractor.extract(text)
@@ -44,5 +44,5 @@ def test_skill_extractor():
     # Check that all expected skills are found
     for skill in expected_skills:
         assert skill in skills
-    # C++ might not match due to punctuation, or might match. Let's just check the ones we know should match perfectly.
-    assert "C#" not in skills
+    assert "C++" in skills
+    assert "C#" in skills

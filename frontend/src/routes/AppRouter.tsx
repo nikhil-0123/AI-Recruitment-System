@@ -6,6 +6,9 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { PublicRoute } from "./PublicRoute";
 import { NotFoundPage } from "@/shared/pages/NotFoundPage";
 import { DashboardPage } from "@/features/dashboard/pages/DashboardPage";
+import { JobsPage } from "@/features/jobs/pages/JobsPage";
+import { ResumesPage } from "@/features/resumes/pages/ResumesPage";
+import { CandidatesPage } from "@/features/candidates/pages/CandidatesPage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { RegisterPage } from "@/features/auth/pages/RegisterPage";
 
@@ -28,6 +31,9 @@ export const AppRouter = () => {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/jobs" element={<JobsPage />} />
+            <Route path="/resumes" element={<ResumesPage />} />
+            <Route path="/candidates" element={<CandidatesPage />} />
           </Route>
         </Route>
 

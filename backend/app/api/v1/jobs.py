@@ -7,9 +7,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_user
 from app.core.logging import get_logger
 from app.db.database import get_db
+from app.models.user import User
 from app.repositories.exceptions import NotFoundError
+from app.services.job_analysis_service import JobAnalysisService
 from app.services.job_service import JobService
 
 logger = get_logger(__name__)
@@ -52,8 +55,18 @@ class JobCreateResponse(BaseModel):
     status: str
 
 
+class JobAnalysisResponse(BaseModel):
+    job_id: UUID
+    skills: list[str]
+    skill_count: int
+
+
 def get_job_service() -> JobService:
     return JobService()
+
+
+def get_job_analysis_service() -> JobAnalysisService:
+    return JobAnalysisService()
 
 
 @router.post("", response_model=JobCreateResponse, status_code=status.HTTP_201_CREATED)
@@ -124,3 +137,27 @@ async def delete_job(
     except NotFoundError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
     return {"job_id": str(job_id), "status": "deleted"}
+
+
+@router.post(
+    "/{job_id}/analyze",
+    response_model=JobAnalysisResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def analyze_job_description(
+    job_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    job_service: JobService = Depends(get_job_service),
+    analysis_service: JobAnalysisService = Depends(get_job_analysis_service),
+) -> JobAnalysisResponse:
+    try:
+        job = await job_service.get_job(db, job_id)
+    except NotFoundError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
+
+    if job.recruiter_id != current_user.id and current_user.role.upper() != "ADMIN":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+
+    skills = await analysis_service.analyze_job(db, job)
+    return JobAnalysisResponse(job_id=job.id, skills=skills, skill_count=len(skills))
