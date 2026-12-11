@@ -1,60 +1,59 @@
-import { apiClient } from "@/shared/services/apiClient";
+import {
+  analyzeJob as apiAnalyzeJob,
+  createJob as apiCreateJob,
+  deleteJob as apiDeleteJob,
+  getJob as apiGetJob,
+  listJobs as apiListJobs,
+  updateJob as apiUpdateJob,
+} from "@/shared/api/arasApi";
+import type {
+  Job,
+  JobAnalysisResponse,
+  JobCreateRequest,
+  JobCreateResponse,
+  JobDeleteResponse,
+  JobUpdateRequest,
+  ListJobsParams,
+} from "@/shared/types";
 
-export interface Job {
-  id: string;
-  recruiter_id: string;
-  title: string;
-  description: string;
-  experience_required: number | null;
-  education_required: string | null;
-  status: string;
-  created_at: string;
-  updated_at: string;
+export type {
+  Job,
+  JobAnalysisResponse,
+  JobCreateRequest,
+  JobCreateResponse,
+  JobDeleteResponse,
+  JobUpdateRequest,
+  ListJobsParams,
+};
+
+export type JobInput = JobUpdateRequest;
+export type JobAnalysisResult = JobAnalysisResponse;
+
+export function listJobs(): Promise<Job[]>;
+export function listJobs(params: ListJobsParams): Promise<Job[]>;
+export async function listJobs(params?: ListJobsParams): Promise<Job[]> {
+  const hasFilterParams =
+    params !== undefined &&
+    ("status" in params || "page" in params || "page_size" in params);
+  return apiListJobs(hasFilterParams ? params : { page_size: 100 });
 }
 
-export interface JobInput {
-  title: string;
-  description: string;
-  experience_required: number | null;
-  education_required: string | null;
-  status: string;
+export async function getJob(jobId: string): Promise<Job> {
+  return apiGetJob(jobId);
 }
 
-interface CreateJobInput extends JobInput {
-  recruiter_id: string;
+export async function createJob(payload: JobCreateRequest): Promise<JobCreateResponse> {
+  return apiCreateJob(payload);
 }
 
-interface CreateJobResponse {
-  job_id: string;
-  status: string;
+export async function updateJob(id: string, payload: JobUpdateRequest): Promise<Job> {
+  return apiUpdateJob(id, payload);
 }
 
-export async function listJobs(): Promise<Job[]> {
-  const response = await apiClient.get<Job[]>("jobs");
-  return response.data;
+export async function deleteJob(id: string): Promise<JobDeleteResponse> {
+  return apiDeleteJob(id);
 }
 
-export async function createJob(payload: CreateJobInput): Promise<CreateJobResponse> {
-  const response = await apiClient.post<CreateJobResponse>("jobs", payload);
-  return response.data;
-}
-
-export async function updateJob(id: string, payload: JobInput): Promise<Job> {
-  const response = await apiClient.put<Job>(`jobs/${id}`, payload);
-  return response.data;
-}
-
-export async function deleteJob(id: string): Promise<void> {
-  await apiClient.delete(`jobs/${id}`);
-}
-
-export interface JobAnalysisResult {
-  job_id: string;
-  skills: string[];
-  skill_count: number;
-}
-
-export async function analyzeJob(id: string): Promise<JobAnalysisResult> {
-  const response = await apiClient.post<JobAnalysisResult>(`jobs/${id}/analyze`);
-  return response.data;
+export async function analyzeJob(id: string): Promise<JobAnalysisResponse> {
+  return apiAnalyzeJob(id);
 }
