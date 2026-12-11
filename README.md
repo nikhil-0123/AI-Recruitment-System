@@ -6,57 +6,42 @@
 
 ## Project Status
 
-**Current Phase:** Phase 5 - Frontend Feature Integration
+**Current Phase:** V1 Complete (Milestones M0–M4)
 
-**Version:** v0.2.0
+**Version:** v1.0.0
 
 **Development Status:**
 
-- ✅ Project Foundation
-- ✅ Backend Architecture
-- ✅ Database Models
-- ✅ Authentication & User Management
-- ✅ Resume Upload API
-- ✅ Async Job Architecture (Celery + Redis)
-- ✅ Resume Parsing Pipeline (AI Engine)
-- ✅ PostgreSQL + pgvector Integration
-- ✅ AI Services (Summaries, Skill Gap, Interviews)
-- ✅ End-to-End API Validation
-- ✅ Frontend Architecture & Design System
-- ✅ Authentication UI & Routing
+- ✅ M0 – Project Foundation & DevOps Setup
+- ✅ M1 – Core Database Models (15 ORM models), Alembic Migrations, JWT Auth & RBAC, `LocalStorageBackend` (default, with optional S3 backend interface)
+- ✅ M2 – Async Celery + Redis Pipeline, Resume Parsing, Job Analysis, Candidate Search, Ranking & AI Services (Summaries, Skill Gap, Interview Questions)
+- ✅ M3 – Analytics, PDF/CSV/XLSX Reports, Admin Audit Logs & Full React + TypeScript Frontend Integration
+- ✅ M4 – API Specification Parity, Documentation & QA Traceability Sync
 
 ---
 
 # Features
 
-## Current (Implemented)
+## Current (Implemented — V1)
 
-- FastAPI Backend Foundation
-- PostgreSQL Database + pgvector
-- SQLAlchemy ORM & Alembic Migrations
-- Repository & Clean Architecture
-- Authentication & User Management
-- Resume Upload API
-- Async Job Architecture (Celery + Redis)
-- Modular AI Engine (Resume Parsing Pipeline)
-- AI Candidate Summaries (Gemini API)
-- Skill Gap Analysis Engine
-- Interview Question Generation
-- Docker Support
-- GitHub Actions CI
-- Comprehensive Project Documentation
-- React + TypeScript Frontend
-- Atomic Design System (TailwindCSS)
-- Authentication UI & Routing Shell
+- FastAPI Backend Foundation (`43` REST endpoints under `/api/v1` and health/root)
+- PostgreSQL Database + `pgvector` (default port `5433`)
+- SQLAlchemy Async ORM (15 models) & Alembic Migrations
+- Repository & Clean Architecture with RBAC (`admin`, `recruiter`, `hiring_manager`)
+- Authentication & User Management (JWT access/refresh tokens, logout audit logging, Redis rate limiting)
+- Single & Bulk Resume Upload API (`LocalStorageBackend` default; optional `S3StorageBackend` interface)
+- Async Job Architecture (Celery + Redis with `/api/v1/jobs/status/{job_id}` polling)
+- Modular AI Engine (PDF/DOCX parsing, skill/profile extraction, embeddings, matching, ranking)
+- AI Candidate Summaries, Skill Gap Analysis & Interview Question Generation (Gemini API with deterministic fallbacks)
+- Analytics Dashboard, Hiring Funnel & Skill Trends
+- PDF / CSV / XLSX Report Generation & Streaming Downloads
+- Admin Audit Logs & System Health Checks
+- React + TypeScript Frontend (all 12 feature modules, RBAC `RoleRoute` guards, React Query, TailwindCSS)
 
-## Planned (Frontend Focus)
+## Post-V1 / Planned
 
-- Job Description Analysis UI
-- Semantic Candidate Matching UI
-- AI Candidate Ranking Dashboard
-- Explainable AI (XAI) Visualizations
-- Recruiter Dashboard
-- Analytics & Reports
+- `S3StorageBackend` Cloud Object Storage Implementation
+- Production Cloud Deployment & Scaling Hardening
 
 ---
 
@@ -260,11 +245,17 @@ The frontend application strictly adheres to a **Feature-Driven Clean Architectu
 ```text
 frontend/src/
 ├── features/          # Self-contained feature modules
+│   ├── admin/         # Admin audit logs
+│   ├── ai-insights/   # AI summaries, skill gaps, and interview questions
+│   ├── analytics/     # Funnel and skill trend visualizations
 │   ├── auth/          # Authentication flows
-│   ├── dashboard/     # Dashboard shell
-│   ├── jobs/          # Job management
-│   ├── candidates/    # Candidate tracking
-│   └── resumes/       # AI resume parsing
+│   ├── candidates/    # Candidate directory and detail views
+│   ├── dashboard/     # Dashboard KPIs and overview
+│   ├── jobs/          # Job management and creation
+│   ├── rankings/      # Candidate ranking and score breakdowns
+│   ├── reports/       # PDF/CSV/XLSX report generation and downloads
+│   ├── resumes/       # Single and bulk resume upload
+│   └── settings/      # User profile settings
 ├── shared/            # Shared infrastructure
 │   ├── components/    # Atomic UI (buttons, inputs, cards)
 │   ├── hooks/         # Reusable custom hooks
@@ -273,7 +264,7 @@ frontend/src/
 │   ├── services/      # Axios instance, Token Management
 │   ├── types/         # Global types
 │   └── utils/         # Helper functions (cn)
-└── routes/            # Global App Router
+└── routes/            # Global App Router (ProtectedRoute, PublicRoute, RoleRoute)
 ```
 
 ### Authentication Flow
@@ -288,31 +279,46 @@ Authentication is deeply integrated into the frontend shell:
 
 # Testing
 
-Backend
+Backend (note: live PostgreSQL DB integration tests require PostgreSQL + `pgvector` running on port `5433`):
 
 ```bash
 cd backend
-pytest
+pytest tests/unit
+pytest tests/integration
 ruff check .
 mypy .
+```
+
+AI Engine:
+
+```bash
+cd ai_engine
+pytest tests
+```
+
+Frontend:
+
+```bash
+cd frontend
+npx vitest run
 ```
 
 ---
 
 # Development Phase
 
-Current focus is Frontend Feature Integration (Phase 5). The frontend foundation, authentication lifecycle, and routing shell are fully established, backed by the stabilized async AI pipeline on the backend.
+Milestones M0–M4 (V1) are complete across the backend API, AI engine, async Celery pipeline, frontend SPA, and QA/architecture documentation.
 
 ---
 
 # Roadmap
 
-- ✅ Phase 1 – Foundation
-- ✅ Phase 2 – Verification
-- ✅ Phase 3 – Core APIs & Async Pipeline
-- ✅ Phase 4 – AI Services Integration
-- 🔄 Phase 5 – Frontend Features
-- ⏳ Phase 6 – Production Deployment
+- ✅ M0 – Foundation & DevOps Setup
+- ✅ M1 – Core Data Models, Auth & Storage (`LocalStorageBackend` default, optional S3 interface)
+- ✅ M2 – Async Pipeline & AI Services Integration
+- ✅ M3 – Analytics, Reports, Admin & Frontend Feature Integration
+- ✅ M4 – Documentation & QA Traceability Sync
+- ⏳ Post-V1 – Production Deployment & S3 Cloud Storage Implementation
 
 ---
 
