@@ -1,19 +1,26 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
 from datetime import datetime, timezone
+import inspect
+import io
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
+from fastapi.routing import APIRoute
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import UserRole
+from app.core.rate_limit import ai_rate_limiter, auth_rate_limiter, upload_rate_limiter
 from app.core.security import create_access_token
 from app.db.database import get_db
 from app.main import app
 from app.models.audit_log import AuditLog
+from app.models.report import Report
 from app.models.user import User
 from app.repositories.pagination import PaginatedResult
 
@@ -36,7 +43,7 @@ def _auth_headers(user: User) -> dict[str, str]:
 
 
 @pytest.fixture
-def mocked_app_client():
+def mocked_app_client() -> Iterator[SimpleNamespace]:
     from app.api.deps import get_audit_log_service, get_user_repository
 
     users_by_id: dict[str, User] = {}
@@ -61,8 +68,8 @@ def mocked_app_client():
         *,
         action: str,
         entity_type: str,
-        user_id=None,
-        entity_id=None,
+        user_id: UUID | None = None,
+        entity_id: UUID | None = None,
     ) -> AuditLog:
         return AuditLog(
             id=uuid4(),
@@ -104,7 +111,9 @@ def mocked_app_client():
 
 
 @pytest.mark.asyncio
-async def test_unprefixed_v1_routes_are_not_mounted(mocked_app_client) -> None:
+async def test_unprefixed_v1_routes_are_not_mounted(
+    mocked_app_client: SimpleNamespace,
+) -> None:
     recruiter = _make_user(UserRole.RECRUITER)
     mocked_app_client.users_by_id[str(recruiter.id)] = recruiter
     headers = _auth_headers(recruiter)
@@ -117,7 +126,9 @@ async def test_unprefixed_v1_routes_are_not_mounted(mocked_app_client) -> None:
 
 
 @pytest.mark.asyncio
-async def test_logout_endpoint_records_audit_event(mocked_app_client) -> None:
+async def test_logout_endpoint_records_audit_event(
+    mocked_app_client: SimpleNamespace,
+) -> None:
     recruiter = _make_user(UserRole.RECRUITER)
     mocked_app_client.users_by_id[str(recruiter.id)] = recruiter
 
@@ -140,7 +151,7 @@ async def test_logout_endpoint_records_audit_event(mocked_app_client) -> None:
 
 
 @pytest.mark.asyncio
-async def test_hiring_manager_rbac_unit(mocked_app_client) -> None:
+async def test_hiring_manager_rbac_unit(mocked_app_client: SimpleNamespace) -> None:
     hm = _make_user(UserRole.HIRING_MANAGER)
     mocked_app_client.users_by_id[str(hm.id)] = hm
     headers = _auth_headers(hm)
@@ -238,7 +249,9 @@ async def test_hiring_manager_rbac_unit(mocked_app_client) -> None:
 
 
 @pytest.mark.asyncio
-async def test_recruiter_and_admin_rbac_and_job_recruiter_override_unit(mocked_app_client) -> None:
+async def test_recruiter_and_admin_rbac_and_job_recruiter_override_unit(
+    mocked_app_client: SimpleNamespace,
+) -> None:
     recruiter = _make_user(UserRole.RECRUITER)
     other_recruiter = _make_user(UserRole.RECRUITER)
     admin = _make_user(UserRole.ADMIN)
@@ -249,9 +262,11 @@ async def test_recruiter_and_admin_rbac_and_job_recruiter_override_unit(mocked_a
     rec_headers = _auth_headers(recruiter)
     admin_headers = _auth_headers(admin)
 
-    captured_payloads: list[dict] = []
+    captured_payloads: list[dict[str, Any]] = []
 
-    async def _fake_create_job(_db: AsyncSession, job_data: dict):
+    async def _fake_create_job(
+        _db: AsyncSession, job_data: dict[str, Any]
+    ) -> SimpleNamespace:
         captured_payloads.append(job_data)
         return SimpleNamespace(id=uuid4(), recruiter_id=job_data["recruiter_id"])
 
@@ -310,3 +325,172 @@ async def test_recruiter_and_admin_rbac_and_job_recruiter_override_unit(mocked_a
             assert health_res.status_code == 200
             assert health_res.json()["database"] == "healthy"
             assert health_res.json()["redis"] == "healthy"
+
+
+def _find_api_route(path: str, method: str) -> APIRoute:
+    for route in app.routes:
+        if isinstance(route, APIRoute) and route.path == path and method in route.methods:
+            return route
+    raise AssertionError(f"Route {method} {path} is not registered on app.main.app")
+
+
+def _extract_allowed_roles(route: APIRoute) -> set[str]:
+    for dep in route.dependant.dependencies:
+        if dep.call is not None and getattr(dep.call, "__name__", None) == "role_checker":
+            nonlocals = inspect.getclosurevars(dep.call).nonlocals
+            allowed = nonlocals.get("allowed_values")
+            if isinstance(allowed, set):
+                return set(allowed)
+    raise AssertionError(f"No require_roles dependency found on {route.methods} {route.path}")
+
+
+def test_analytics_reports_and_rate_limited_routes_registered_on_main_app() -> None:
+    read_roles = {
+        UserRole.ADMIN.value,
+        UserRole.RECRUITER.value,
+        UserRole.HIRING_MANAGER.value,
+    }
+    write_roles = {
+        UserRole.ADMIN.value,
+        UserRole.RECRUITER.value,
+    }
+
+    expected_rbac_routes: list[tuple[str, str, set[str]]] = [
+        ("/api/v1/analytics/dashboard", "GET", read_roles),
+        ("/api/v1/analytics/funnel", "GET", read_roles),
+        ("/api/v1/analytics/skills", "GET", read_roles),
+        ("/api/v1/reports", "GET", read_roles),
+        ("/api/v1/reports/pdf/{job_id}", "POST", write_roles),
+        ("/api/v1/reports/csv/{job_id}", "POST", write_roles),
+        ("/api/v1/reports/xlsx/{job_id}", "POST", write_roles),
+        ("/api/v1/reports/download/{report_id}", "GET", read_roles),
+    ]
+
+    for path, method, expected_roles in expected_rbac_routes:
+        route = _find_api_route(path, method)
+        assert _extract_allowed_roles(route) == expected_roles
+
+    expected_rate_limited_routes = [
+        ("/api/v1/auth/login", "POST", auth_rate_limiter),
+        ("/api/v1/auth/register", "POST", auth_rate_limiter),
+        ("/api/v1/resumes/upload", "POST", upload_rate_limiter),
+        ("/api/v1/resumes/upload-bulk", "POST", upload_rate_limiter),
+        ("/api/v1/ai/generate", "POST", ai_rate_limiter),
+    ]
+
+    for path, method, limiter in expected_rate_limited_routes:
+        route = _find_api_route(path, method)
+        dep_calls = [dep.call for dep in route.dependant.dependencies]
+        assert limiter in dep_calls
+
+
+@pytest.mark.asyncio
+async def test_analytics_and_reports_rbac_via_main_app(
+    mocked_app_client: SimpleNamespace,
+) -> None:
+    hm = _make_user(UserRole.HIRING_MANAGER)
+    recruiter = _make_user(UserRole.RECRUITER)
+    mocked_app_client.users_by_id[str(hm.id)] = hm
+    mocked_app_client.users_by_id[str(recruiter.id)] = recruiter
+
+    hm_headers = _auth_headers(hm)
+    rec_headers = _auth_headers(recruiter)
+
+    job_id = uuid4()
+    report_id = uuid4()
+    async_job_id = str(uuid4())
+    now = datetime.now(timezone.utc)
+
+    fake_report = Report(
+        id=report_id,
+        recruiter_id=recruiter.id,
+        job_id=job_id,
+        report_type="pdf",
+        status="COMPLETED",
+        file_url=f"uploads/report_{report_id}.pdf",
+        generated_at=now,
+        created_at=now,
+        updated_at=now,
+    )
+
+    mock_analytics = MagicMock()
+    mock_analytics.get_dashboard = AsyncMock(
+        return_value={
+            "total_jobs": 1,
+            "active_jobs": 1,
+            "total_candidates": 2,
+            "total_resumes": 2,
+            "parsed_resumes": 2,
+            "average_final_score": 85.0,
+            "recommendation_distribution": {"STRONG_HIRE": 1},
+        }
+    )
+    mock_analytics.get_funnel = AsyncMock(
+        return_value={
+            "uploaded_resumes": 2,
+            "parsed_resumes": 2,
+            "ranked_candidates": 2,
+            "shortlisted_candidates": 1,
+        }
+    )
+    mock_analytics.get_skills = AsyncMock(
+        return_value={
+            "top_candidate_skills": [{"skill_name": "Python", "count": 2}],
+            "top_job_skills": [{"skill_name": "Python", "count": 1}],
+        }
+    )
+
+    mock_reports = MagicMock()
+    mock_reports.list_reports = AsyncMock(return_value=[fake_report])
+    mock_reports.get_report_for_download = AsyncMock(
+        return_value=(fake_report, io.BytesIO(b"%PDF-1.4\n"))
+    )
+    mock_reports.create_report_record = AsyncMock(return_value=fake_report)
+    mock_reports.generate_report = AsyncMock(return_value=fake_report)
+
+    mock_async_jobs = MagicMock()
+    mock_async_jobs.create_job = AsyncMock(
+        return_value=SimpleNamespace(id=async_job_id, status="PENDING")
+    )
+    mock_async_jobs.update_job = AsyncMock()
+
+    from app.api.v1.analytics import get_analytics_service
+    from app.api.v1.reports import get_async_job_service, get_report_service
+
+    app.dependency_overrides[get_analytics_service] = lambda: mock_analytics
+    app.dependency_overrides[get_report_service] = lambda: mock_reports
+    app.dependency_overrides[get_async_job_service] = lambda: mock_async_jobs
+
+    transport = ASGITransport(app=app)  # type: ignore[arg-type]
+    with patch("app.api.v1.reports.celery_app", new=None):
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            # Unauthenticated -> 401
+            for path in (
+                "/api/v1/analytics/dashboard",
+                "/api/v1/analytics/funnel",
+                "/api/v1/analytics/skills",
+                "/api/v1/reports",
+                f"/api/v1/reports/download/{report_id}",
+            ):
+                assert (await client.get(path)).status_code == 401
+
+            for fmt in ("pdf", "csv", "xlsx"):
+                assert (await client.post(f"/api/v1/reports/{fmt}/{job_id}")).status_code == 401
+
+            # Hiring manager: allowed reads -> 200
+            assert (await client.get("/api/v1/analytics/dashboard", headers=hm_headers)).status_code == 200
+            assert (await client.get("/api/v1/analytics/funnel", headers=hm_headers)).status_code == 200
+            assert (await client.get("/api/v1/analytics/skills", headers=hm_headers)).status_code == 200
+            assert (await client.get("/api/v1/reports", headers=hm_headers)).status_code == 200
+            assert (await client.get(f"/api/v1/reports/download/{report_id}", headers=hm_headers)).status_code == 200
+
+            # Hiring manager: forbidden report generation -> 403
+            for fmt in ("pdf", "csv", "xlsx"):
+                assert (
+                    await client.post(f"/api/v1/reports/{fmt}/{job_id}", headers=hm_headers)
+                ).status_code == 403
+
+            # Recruiter: allowed report generation -> 202
+            for fmt in ("pdf", "csv", "xlsx"):
+                resp = await client.post(f"/api/v1/reports/{fmt}/{job_id}", headers=rec_headers)
+                assert resp.status_code == 202

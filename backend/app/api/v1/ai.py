@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_audit_log_service, require_roles
 from app.core.enums import UserRole
+from app.core.rate_limit import ai_rate_limiter
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.ai_schemas import (
@@ -30,6 +31,7 @@ router = APIRouter(prefix="/ai", tags=["AI Generation"])
     "/generate",
     response_model=AIGenerateResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(ai_rate_limiter)],
 )
 async def generate_ai_artifacts(
     request: AIGenerateRequest,

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_audit_log_service, require_roles
 from app.core.enums import UserRole
 from app.core.logging import get_logger
+from app.core.rate_limit import upload_rate_limiter
 from app.db.database import get_db
 from app.models.user import User
 from app.repositories.exceptions import NotFoundError
@@ -73,7 +74,12 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 MAX_BULK_FILES = 100
 
 
-@router.post("/upload", response_model=ResumeCreateResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/upload",
+    response_model=ResumeCreateResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(upload_rate_limiter)],
+)
 async def upload_resume(
     background_tasks: BackgroundTasks,
     candidate_id: UUID = Form(...),
@@ -148,6 +154,7 @@ async def upload_resume(
     "/upload-bulk",
     response_model=BulkResumeUploadResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(upload_rate_limiter)],
 )
 async def upload_bulk_resumes(
     background_tasks: BackgroundTasks,

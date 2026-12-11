@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_audit_log_service, get_auth_service, get_current_user
+from app.core.rate_limit import auth_rate_limiter
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.auth import (
@@ -30,6 +31,7 @@ class LogoutResponse(BaseModel):
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(auth_rate_limiter)],
 )
 async def register(
     request: UserCreate,
@@ -55,6 +57,7 @@ async def register(
     "/login",
     response_model=TokenResponse,
     status_code=status.HTTP_200_OK,
+    dependencies=[Depends(auth_rate_limiter)],
 )
 async def login(
     request: LoginRequest,
