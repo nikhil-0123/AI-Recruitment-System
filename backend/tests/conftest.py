@@ -12,12 +12,14 @@ from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncSession, AsyncEngine, create_async_engine, async_sessionmaker
 from sqlalchemy.pool import NullPool
 
-from app.core.config import Settings
-from app.db.base import Base
-from app.models.user import User
-
 ROOT_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT_DIR / ".env")
+os.environ.setdefault("GEMINI_API_KEY", "test-gemini-key")
+
+from app.core.config import Settings  # noqa: E402
+from app.core.enums import UserRole  # noqa: E402
+from app.db.base import Base  # noqa: E402
+from app.models.user import User  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -85,6 +87,7 @@ async def authenticated_test_user(async_session: AsyncSession) -> User:
         name="Test User",
         email="test_auth@example.com",
         password_hash=get_password_hash("password123"),
+        role=UserRole.RECRUITER.value,
         is_active=True,
     )
     async_session.add(user)
@@ -101,4 +104,52 @@ def jwt_token(authenticated_test_user: User) -> str:
 @pytest.fixture
 def auth_header(jwt_token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {jwt_token}"}
+
+
+@pytest_asyncio.fixture
+async def admin_test_user(async_session: AsyncSession) -> User:
+    from app.core.security import get_password_hash
+
+    user = User(
+        name="Admin User",
+        email="admin_auth@example.com",
+        password_hash=get_password_hash("password123"),
+        role=UserRole.ADMIN.value,
+        is_active=True,
+    )
+    async_session.add(user)
+    await async_session.flush()
+    return user
+
+
+@pytest.fixture
+def admin_auth_header(admin_test_user: User) -> dict[str, str]:
+    from app.core.security import create_access_token
+
+    token = create_access_token(subject=str(admin_test_user.id))
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest_asyncio.fixture
+async def hiring_manager_test_user(async_session: AsyncSession) -> User:
+    from app.core.security import get_password_hash
+
+    user = User(
+        name="Hiring Manager User",
+        email="hm_auth@example.com",
+        password_hash=get_password_hash("password123"),
+        role=UserRole.HIRING_MANAGER.value,
+        is_active=True,
+    )
+    async_session.add(user)
+    await async_session.flush()
+    return user
+
+
+@pytest.fixture
+def hiring_manager_auth_header(hiring_manager_test_user: User) -> dict[str, str]:
+    from app.core.security import create_access_token
+
+    token = create_access_token(subject=str(hiring_manager_test_user.id))
+    return {"Authorization": f"Bearer {token}"}
 

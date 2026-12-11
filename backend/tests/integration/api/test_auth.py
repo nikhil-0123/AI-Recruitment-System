@@ -1,6 +1,9 @@
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.audit_log import AuditLog
 from app.models.user import User
 
 
@@ -100,4 +103,34 @@ async def test_refresh_unauthorized(client: AsyncClient):
     }
     response = await client.post("/api/v1/auth/refresh", json=refresh_payload)
     
+    assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_logout_success(
+    client: AsyncClient,
+    async_session: AsyncSession,
+    authenticated_test_user: User,
+    auth_header: dict[str, str],
+) -> None:
+    response = await client.post("/api/v1/auth/logout", headers=auth_header)
+
+    assert response.status_code == 200
+    assert response.json() == {"success": True, "message": "Logged out"}
+
+    result = await async_session.execute(
+        select(AuditLog).where(
+            AuditLog.user_id == authenticated_test_user.id,
+            AuditLog.action == "LOGOUT",
+        )
+    )
+    audit_log = result.scalars().first()
+    assert audit_log is not None
+    assert audit_log.entity_type == "user"
+    assert audit_log.entity_id == authenticated_test_user.id
+
+
+@pytest.mark.asyncio
+async def test_logout_unauthenticated(client: AsyncClient) -> None:
+    response = await client.post("/api/v1/auth/logout")
     assert response.status_code == 401
