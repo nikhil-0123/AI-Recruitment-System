@@ -369,6 +369,86 @@ if celery_app is not None:
 
         return asyncio.get_event_loop().run_until_complete(_run())
 
+    @celery_app.task(
+        name="app.tasks.generate_report",
+        bind=True,
+        max_retries=2,
+        queue="exports",
+    )
+    def generate_report_task(self: Any, async_job_id: str, report_id: str) -> dict[str, Any]:
+        from sqlalchemy import func
+
+        from app.db.database import get_db_context
+        from app.models.async_job import AsyncJob
+        from app.services.report_service import ReportService
+
+        async def _run() -> dict[str, Any]:
+            retries, max_retries = _get_retry_state(self)
+            task_id = _resolve_task_id(generate_report_task, self)
+            async with get_db_context() as db:
+                job = await db.get(AsyncJob, async_job_id)
+                if job:
+                    job.status = "STARTED"
+                    job.attempts = retries + 1
+                    job.started_at = func.now()  # type: ignore
+                    job.celery_task_id = task_id
+                    await db.flush()
+
+                report_service = ReportService()
+                try:
+                    report = await report_service.generate_report(db, uuid.UUID(report_id))
+                    if job:
+                        job.status = "COMPLETED"
+                        job.completed_at = func.now()  # type: ignore
+                        job.result_json = {
+                            "report_id": str(report.id),
+                            "file_url": report.file_url,
+                            "status": report.status,
+                        }
+                        await db.flush()
+                    return {
+                        "status": "completed",
+                        "report_id": str(report.id),
+                        "file_url": report.file_url,
+                    }
+                except Exception as exc:
+                    if retries < max_retries:
+                        countdown = _compute_backoff_seconds(retries)
+                        if job:
+                            job.status = "RETRYING"
+                            job.attempts = retries + 1
+                            job.error_message = str(exc)
+                            await db.flush()
+                        logger.warning(
+                            "job_retry_scheduled",
+                            job_id=async_job_id,
+                            job_type="report_generate",
+                            attempt=retries + 1,
+                            countdown=countdown,
+                            error=str(exc),
+                        )
+                        try:
+                            self.retry(exc=exc, countdown=countdown)
+                        except Retry:
+                            raise
+                        except Exception:
+                            pass
+
+                    logger.error(
+                        "generate_report_failed",
+                        job_id=async_job_id,
+                        report_id=report_id,
+                        error=str(exc),
+                    )
+                    if job:
+                        job.status = "FAILED"
+                        job.attempts = retries + 1
+                        job.error_message = str(exc)
+                        await db.flush()
+                    raise
+
+        return asyncio.get_event_loop().run_until_complete(_run())
+
 else:
     def generate_ranking_task(*args: Any, **kwargs: Any) -> dict[str, Any]:
         raise RuntimeError("Celery is not configured.")
@@ -377,4 +457,7 @@ else:
         raise RuntimeError("Celery is not configured.")
 
     def generate_ai_artifacts_task(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        raise RuntimeError("Celery is not configured.")
+
+    def generate_report_task(*args: Any, **kwargs: Any) -> dict[str, Any]:
         raise RuntimeError("Celery is not configured.")
