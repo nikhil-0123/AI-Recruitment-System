@@ -1,64 +1,85 @@
-import { apiClient } from "@/shared/services/apiClient";
+import {
+  createCandidate as apiCreateCandidate,
+  deleteResume as apiDeleteResume,
+  getJobStatus as apiGetJobStatus,
+  listCandidates as apiListCandidates,
+  listResumes as apiListResumes,
+  uploadBulkResumes as apiUploadBulkResumes,
+  uploadResume as apiUploadResume,
+} from "@/shared/api/arasApi";
+import type {
+  AsyncJobResponse,
+  BulkResumeUploadResponse,
+  BulkUploadSkippedItem,
+  Candidate,
+  CandidateCreateRequest,
+  CandidateCreateResponse,
+  ListCandidatesParams,
+  ListResumesParams,
+  Resume,
+  ResumeCreateResponse,
+  ResumeDeleteResponse,
+} from "@/shared/types";
 
-export interface Candidate {
-  id: string;
-  full_name: string;
-  email: string | null;
-  created_at: string;
+export type {
+  AsyncJobResponse,
+  BulkResumeUploadResponse,
+  BulkUploadSkippedItem,
+  Candidate,
+  CandidateCreateRequest,
+  CandidateCreateResponse,
+  ListCandidatesParams,
+  ListResumesParams,
+  Resume,
+  ResumeCreateResponse,
+  ResumeDeleteResponse,
+};
+
+export type CandidateInput = CandidateCreateRequest;
+
+export function listCandidates(): Promise<Candidate[]>;
+export function listCandidates(params: ListCandidatesParams): Promise<Candidate[]>;
+export async function listCandidates(
+  params?: ListCandidatesParams
+): Promise<Candidate[]> {
+  const hasFilterParams =
+    params !== undefined && ("page" in params || "page_size" in params);
+  return apiListCandidates(hasFilterParams ? params : { page_size: 100 });
 }
 
-export interface Resume {
-  id: string;
-  candidate_id: string;
-  file_name: string;
-  file_url: string | null;
-  file_type: string | null;
-  file_size: number | null;
-  parsing_status: string;
-  uploaded_at: string;
+export async function createCandidate(
+  payload: CandidateCreateRequest
+): Promise<CandidateCreateResponse> {
+  return apiCreateCandidate(payload);
 }
 
-export interface CandidateInput {
-  full_name: string;
-  email?: string;
+export function listResumes(): Promise<Resume[]>;
+export function listResumes(params: ListResumesParams): Promise<Resume[]>;
+export async function listResumes(params?: ListResumesParams): Promise<Resume[]> {
+  const hasFilterParams =
+    params !== undefined &&
+    ("candidate_id" in params || "page" in params || "page_size" in params);
+  return apiListResumes(hasFilterParams ? params : { page_size: 100 });
 }
 
-interface CandidateCreateResponse {
-  candidate_id: string;
-  status: string;
+export async function uploadResume(
+  candidateId: string,
+  file: File
+): Promise<ResumeCreateResponse> {
+  return apiUploadResume(candidateId, file);
 }
 
-interface ResumeUploadResponse {
-  resume_id: string;
-  status: string;
+export async function uploadBulkResumes(
+  files: File[],
+  candidateId?: string
+): Promise<BulkResumeUploadResponse> {
+  return apiUploadBulkResumes(files, candidateId);
 }
 
-export async function listCandidates(): Promise<Candidate[]> {
-  const response = await apiClient.get<Candidate[]>("candidates", {
-    params: { page_size: 100 },
-  });
-  return response.data;
+export async function deleteResume(resumeId: string): Promise<ResumeDeleteResponse> {
+  return apiDeleteResume(resumeId);
 }
 
-export async function createCandidate(payload: CandidateInput): Promise<CandidateCreateResponse> {
-  const response = await apiClient.post<CandidateCreateResponse>("candidates", payload);
-  return response.data;
-}
-
-export async function listResumes(): Promise<Resume[]> {
-  const response = await apiClient.get<Resume[]>("resumes", {
-    params: { page_size: 100 },
-  });
-  return response.data;
-}
-
-export async function uploadResume(candidateId: string, file: File): Promise<ResumeUploadResponse> {
-  const formData = new FormData();
-  formData.append("candidate_id", candidateId);
-  formData.append("file", file);
-
-  const response = await apiClient.post<ResumeUploadResponse>("resumes/upload", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
-  return response.data;
+export async function getJobStatus(jobId: string): Promise<AsyncJobResponse> {
+  return apiGetJobStatus(jobId);
 }
