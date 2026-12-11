@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-07",
+  "name": "Carlos Mendez",
+  "email": "carlos.mendez@example.com",
+  "phone": "+1-512-555-0119",
+  "skills": [
+    "Python",
+    "JavaScript",
+    "Pytest",
+    "Playwright",
+    "Cypress",
+    "Selenium",
+    "Postman",
+    "Git"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 3.5,
+  "role": "QA Automation Engineer"
+}

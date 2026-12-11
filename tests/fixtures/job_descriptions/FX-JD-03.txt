@@ -1,0 +1,4 @@
+Title: Data Scientist
+Requirements: 3+ years in Data Science and Machine Learning using Python, SQL, PyTorch, Scikit-learn, and Pandas.
+Education: Master of Science in Data Science, Statistics, or Computer Science.
+Responsibilities: Train, evaluate, and deploy predictive models.

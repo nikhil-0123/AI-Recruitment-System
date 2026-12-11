@@ -1,0 +1,4 @@
+Title: Verbose Platform Engineer
+We need Python, python, PYTHON! Also Go, Docker, docker, Kubernetes, PostgreSQL, and AWS.
+You will write Python services and deploy Docker containers on Kubernetes in AWS with PostgreSQL.
+5 years of experience required. Bachelor of Science preferred.

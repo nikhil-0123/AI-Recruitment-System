@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-02",
+  "name": "Maya Lin",
+  "email": "maya.lin@example.com",
+  "phone": "+1-415-890-1234",
+  "skills": [
+    "TypeScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "PostgreSQL",
+    "Docker",
+    "AWS",
+    "GraphQL"
+  ],
+  "education": "Master of Science",
+  "experience_years": 6.0,
+  "role": "Fullstack Engineer"
+}

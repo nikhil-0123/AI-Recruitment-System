@@ -1,0 +1,16 @@
+{
+  "id": "FX-JD-03",
+  "title": "Data Scientist",
+  "role_type": "Data Scientist",
+  "experience_required": 3,
+  "education_required": "Master of Science",
+  "skills": [
+    "Python",
+    "SQL",
+    "Machine Learning",
+    "Data Science",
+    "PyTorch",
+    "Scikit-learn",
+    "Pandas"
+  ]
+}

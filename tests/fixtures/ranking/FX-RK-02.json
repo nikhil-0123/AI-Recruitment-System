@@ -1,0 +1,86 @@
+{
+  "scenario_id": "FX-RK-02",
+  "job_id": "FX-JD-02",
+  "job_title": "Frontend Developer",
+  "required_skills": [
+    "TypeScript",
+    "React",
+    "HTML5",
+    "CSS3",
+    "Redux",
+    "Jest"
+  ],
+  "experience_required": 2,
+  "education_required": "Bachelor of Science",
+  "expected_top_candidate": "FX-R-03",
+  "candidates": [
+    {
+      "candidate_id": "FX-R-03",
+      "name": "Liam O'Connor",
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Redux",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS",
+        "Jest"
+      ],
+      "experience_years": 3.0,
+      "education": "Bachelor of Arts"
+    },
+    {
+      "candidate_id": "FX-R-11",
+      "name": "Hannah Abbott",
+      "skills": [
+        "TypeScript",
+        "React",
+        "Vue",
+        "Vite",
+        "Sass",
+        "Bootstrap",
+        "GraphQL"
+      ],
+      "experience_years": 4.5,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-18",
+      "name": "Arjun Mehta",
+      "skills": [
+        "JavaScript",
+        "React",
+        "HTML5",
+        "CSS3",
+        "Git"
+      ],
+      "experience_years": 0.5,
+      "education": "Bachelor of Technology"
+    },
+    {
+      "candidate_id": "FX-R-01",
+      "name": "Aarav Sharma",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-04",
+      "name": "Priya Nair",
+      "skills": [
+        "Python",
+        "SQL",
+        "Machine Learning",
+        "PyTorch"
+      ],
+      "experience_years": 5.0,
+      "education": "Master of Technology"
+    }
+  ]
+}

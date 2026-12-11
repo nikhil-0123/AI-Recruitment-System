@@ -1,0 +1,15 @@
+{
+  "id": "FX-JD-07",
+  "title": "Verbose Platform Engineer",
+  "role_type": "Verbose JD",
+  "experience_required": 5,
+  "education_required": "Bachelor of Science",
+  "skills": [
+    "Python",
+    "Go",
+    "Docker",
+    "Kubernetes",
+    "PostgreSQL",
+    "AWS"
+  ]
+}

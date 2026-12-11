@@ -1,0 +1,16 @@
+{
+  "id": "FX-JD-10",
+  "title": "Principal QA & Release Architect",
+  "role_type": "Senior role",
+  "experience_required": 5,
+  "education_required": "Bachelor of Science",
+  "skills": [
+    "Python",
+    "Pytest",
+    "Playwright",
+    "Cypress",
+    "CI/CD",
+    "GitHub Actions",
+    "Docker"
+  ]
+}

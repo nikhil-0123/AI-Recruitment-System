@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-03",
+  "name": "Liam O'Connor",
+  "email": "liam.oconnor@example.com",
+  "phone": "+1-312-555-0192",
+  "skills": [
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Redux",
+    "HTML5",
+    "CSS3",
+    "Tailwind CSS",
+    "Jest"
+  ],
+  "education": "Bachelor of Arts",
+  "experience_years": 3.0,
+  "role": "Frontend Developer"
+}

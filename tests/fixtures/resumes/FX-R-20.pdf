@@ -1,0 +1,45 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 437 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+14 TL
+(Marcus Reid) Tj
+T* (marcus.reid@example.com | +1-404-555-0188) Tj
+T* (Skills) Tj
+T* (Ruby, Ruby on Rails, JavaScript, React, PostgreSQL, Redis, Docker, AWS) Tj
+T* (Experience) Tj
+T* (Senior Fullstack Engineer, Peachtree Tech \(Jan 2020 - Jan 2025\)) Tj
+T* (- Maintained Ruby on Rails APIs and React SPAs on AWS.) Tj
+T* (Education) Tj
+T* (Bachelor of Science in Computer Science, Georgia Tech \(2019\)) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+799
+%%EOF

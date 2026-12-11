@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-17",
+  "name": "Chloe Taylor",
+  "email": "chloe.taylor@example.com",
+  "phone": "+1-720-555-0144",
+  "skills": [
+    "Python",
+    "Pytest",
+    "Selenium",
+    "Cypress",
+    "Jira",
+    "CI/CD",
+    "GitHub Actions",
+    "Postman"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 5.0,
+  "role": "QA Lead"
+}

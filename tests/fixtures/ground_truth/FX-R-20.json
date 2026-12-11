@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-20",
+  "name": "Marcus Reid",
+  "email": "marcus.reid@example.com",
+  "phone": "+1-404-555-0188",
+  "skills": [
+    "Ruby",
+    "Ruby on Rails",
+    "JavaScript",
+    "React",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "AWS"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 5.0,
+  "role": "Fullstack Ruby & React Engineer"
+}

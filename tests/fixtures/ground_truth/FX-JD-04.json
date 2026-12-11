@@ -1,0 +1,16 @@
+{
+  "id": "FX-JD-04",
+  "title": "DevOps Engineer",
+  "role_type": "DevOps Engineer",
+  "experience_required": 4,
+  "education_required": "Bachelor of Engineering",
+  "skills": [
+    "AWS",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "CI/CD",
+    "Linux",
+    "Prometheus"
+  ]
+}

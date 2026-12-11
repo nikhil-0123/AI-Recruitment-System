@@ -1,0 +1,15 @@
+{
+  "id": "FX-JD-02",
+  "title": "Frontend Developer",
+  "role_type": "Frontend Developer",
+  "experience_required": 2,
+  "education_required": "Bachelor of Science",
+  "skills": [
+    "TypeScript",
+    "React",
+    "HTML5",
+    "CSS3",
+    "Redux",
+    "Jest"
+  ]
+}
