@@ -2,7 +2,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  role: "admin" | "candidate" | "recruiter" | "user";
+  role: "admin" | "recruiter" | "hiring_manager";
   is_active: boolean;
   created_at?: string;
   updated_at?: string;

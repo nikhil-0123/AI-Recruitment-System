@@ -1,5 +1,11 @@
 import { apiClient } from "@/shared/services/apiClient";
-import { setAccessToken, setRefreshToken, removeTokens, hasAccessToken } from "@/shared/services/tokenManager";
+import {
+  getAccessToken,
+  setAccessToken,
+  setRefreshToken,
+  removeTokens,
+  hasAccessToken,
+} from "@/shared/services/tokenManager";
 import type { LoginRequest, RegisterRequest, AuthTokens, User } from "../types/auth";
 
 export async function login(credentials: LoginRequest): Promise<void> {
@@ -14,8 +20,12 @@ export async function register(data: RegisterRequest): Promise<User> {
 }
 
 export function logout(): void {
-  // No backend logout endpoint exists currently.
-  // Purge local session tokens.
+  const token = getAccessToken();
+  if (token) {
+    void apiClient
+      .post("auth/logout", {}, { headers: { Authorization: `Bearer ${token}` } })
+      .catch(() => undefined);
+  }
   removeTokens();
 }
 
