@@ -97,6 +97,11 @@ class Settings(BaseSettings):
     # Celery / Redis broker for async jobs
     CELERY_BROKER_URL: str = Field(default="redis://localhost:6379/0")
 
+    # ── Redis Cache & Rate Limiting (Milestone 2) ──────────────────────────────
+    REDIS_URL: str = Field(default="redis://localhost:6379/0")
+    CACHE_TTL_SECONDS: int = Field(default=60, ge=1)
+    RATE_LIMIT_ENABLED: bool = Field(default=True)
+
     # ── AI Engine (Milestone 2) ────────────────────────────────────────────────
     GEMINI_API_KEY: str 
     GEMINI_MODEL: str = Field(default="gemini-2.5-flash")
@@ -118,7 +123,7 @@ def get_settings() -> Settings:
     Or import the module-level singleton for non-DI usage:
         from app.core.config import settings
     """
-    return Settings()
+    return Settings()  # type: ignore[call-arg]
 
 
 # Module-level singleton — used by db/database.py and core/logging.py
