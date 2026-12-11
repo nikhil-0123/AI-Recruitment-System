@@ -1,17 +1,28 @@
-import React, { useRef, useEffect } from "react";
+import React, { useContext, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 import { SidebarItem } from "./SidebarItem";
 import { cn } from "@/shared/utils/cn";
-import { NAV_ITEMS } from "@/shared/config/navigation";
+import { filterNavItemsByRole, NAV_ITEMS } from "@/shared/config/navigation";
+import { AuthContext } from "@/features/auth";
+import type { UserRole } from "@/shared/types";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   isDesktopCollapsed: boolean;
+  userRole?: UserRole;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, isDesktopCollapsed }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  isOpen,
+  onClose,
+  isDesktopCollapsed,
+  userRole,
+}) => {
   const sidebarRef = useRef<HTMLElement>(null);
+  const authContext = useContext(AuthContext);
+  const effectiveRole = userRole ?? authContext?.user?.role;
+  const visibleNavItems = filterNavItemsByRole(NAV_ITEMS, effectiveRole);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -41,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, isDesktopColl
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    
+
     // Focus first element after animation
     const timer = setTimeout(() => {
       firstElement.focus();
@@ -74,12 +85,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, isDesktopColl
         )}
         aria-label="Sidebar navigation"
       >
-        <div className={cn("flex h-16 items-center px-6 border-b border-[hsl(var(--border))]", isDesktopCollapsed ? "justify-center" : "justify-between")}>
+        <div
+          className={cn(
+            "flex h-16 items-center px-6 border-b border-[hsl(var(--border))]",
+            isDesktopCollapsed ? "justify-center" : "justify-between"
+          )}
+        >
           <div className="flex items-center space-x-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold">
               A
             </div>
-            {!isDesktopCollapsed && <span className="text-xl font-bold tracking-tight text-[hsl(var(--primary))]">ARAS</span>}
+            {!isDesktopCollapsed && (
+              <span className="text-xl font-bold tracking-tight text-[hsl(var(--primary))]">
+                ARAS
+              </span>
+            )}
           </div>
           {!isDesktopCollapsed && (
             <button
@@ -93,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, isDesktopColl
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-          {NAV_ITEMS.map((item) => (
+          {visibleNavItems.map((item) => (
             <SidebarItem
               key={item.to}
               to={item.to}
