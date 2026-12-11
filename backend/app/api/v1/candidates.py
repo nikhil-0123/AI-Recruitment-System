@@ -7,8 +7,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import require_roles
+from app.core.enums import UserRole
 from app.core.logging import get_logger
 from app.db.database import get_db
+from app.models.user import User
 from app.repositories.exceptions import NotFoundError
 from app.services.candidate_service import CandidateService
 
@@ -52,6 +55,7 @@ def get_candidate_service() -> CandidateService:
 async def create_candidate(
     payload: CandidateCreateRequest,
     db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.RECRUITER)),
     service: CandidateService = Depends(get_candidate_service),
 ) -> CandidateCreateResponse:
     logger.info("create_candidate_request_received", candidate=payload.full_name)
@@ -64,6 +68,9 @@ async def list_candidates(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(
+        require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
+    ),
     service: CandidateService = Depends(get_candidate_service),
 ) -> list[CandidateResponse]:
     items, _ = await service.list_candidates(db, page=page, page_size=page_size)
@@ -74,10 +81,13 @@ async def list_candidates(
 async def get_candidate(
     candidate_id: UUID,
     db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(
+        require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
+    ),
     service: CandidateService = Depends(get_candidate_service),
 ) -> CandidateResponse:
     try:
         candidate = await service.get_candidate(db, candidate_id)
     except NotFoundError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.message)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     return CandidateResponse.model_validate(candidate)

@@ -8,8 +8,11 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 
+from app.api.deps import require_roles
+from app.core.enums import UserRole
 from app.core.logging import get_logger
 from app.db.database import get_db
+from app.models.user import User
 from app.services.async_job_service import AsyncJobService
 
 logger = get_logger(__name__)
@@ -43,6 +46,9 @@ def get_async_job_service() -> AsyncJobService:
 async def get_job_status(
     job_id: UUID,
     db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(
+        require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
+    ),
     service: AsyncJobService = Depends(get_async_job_service),
 ) -> AsyncJobResponse:
     """

@@ -6,17 +6,26 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_audit_log_service, require_roles
+from app.core.enums import UserRole
 from app.core.logging import get_logger
 from app.db.database import get_db
 
 from app.models.async_job import AsyncJob
+from app.models.user import User
 from app.repositories.candidate_score_repository import CandidateScoreRepository
+from app.services.audit_log_service import AuditLogService
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/rankings", tags=["Rankings"])
 
 @router.post("/generate/{job_id}", status_code=status.HTTP_202_ACCEPTED)
-async def generate_ranking(job_id: UUID, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+async def generate_ranking(
+    job_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.RECRUITER)),
+    audit_service: AuditLogService = Depends(get_audit_log_service),
+) -> dict[str, Any]:
     # Ensure job exists
     from app.models.job import Job
     from app.tasks.celery_app import celery_app
@@ -54,6 +63,14 @@ async def generate_ranking(job_id: UUID, db: AsyncSession = Depends(get_db)) -> 
     db.add(async_job)
     await db.flush()
 
+    await audit_service.record_event(
+        db,
+        action="GENERATE_RANKING",
+        entity_type="job",
+        user_id=current_user.id,
+        entity_id=job_id,
+    )
+
     # Dispatch Celery task (guarded)
     if celery_app is None:
         # leave job as PENDING and inform caller that async worker is not configured
@@ -70,7 +87,13 @@ async def generate_ranking(job_id: UUID, db: AsyncSession = Depends(get_db)) -> 
 
 
 @router.get("/{job_id}", status_code=status.HTTP_200_OK)
-async def get_rankings(job_id: UUID, db: AsyncSession = Depends(get_db)) -> list[dict[str, Any]]:
+async def get_rankings(
+    job_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(
+        require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
+    ),
+) -> list[dict[str, Any]]:
     # Returns persisted candidate_scores for a job sorted by final_score desc
     from sqlalchemy import text
     query = await db.execute(
@@ -91,7 +114,14 @@ async def get_rankings(job_id: UUID, db: AsyncSession = Depends(get_db)) -> list
 
 
 @router.get("/{job_id}/{candidate_id}", status_code=status.HTTP_200_OK)
-async def get_score_breakdown(job_id: UUID, candidate_id: UUID, db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+async def get_score_breakdown(
+    job_id: UUID,
+    candidate_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(
+        require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
+    ),
+) -> dict[str, Any]:
     repo = CandidateScoreRepository()
     record = await repo.get_by_candidate_and_job(db, candidate_id, job_id)
     if record is None:

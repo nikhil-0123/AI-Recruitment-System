@@ -101,36 +101,14 @@ def _register_routers(application: FastAPI) -> None:
     """
     Central router registry.
 
-    Day 2 registers:
-      health.py → GET /,  GET /health,  GET /api/v1/health/detailed
-
-    Future sprint additions (do NOT add these today):
-      Sprint 2: auth_router, users_router
-      Sprint 3: resumes_router
-      Sprint 4: candidates_router
-      Sprint 5: rankings_router
-      Sprint 6: ai_router (summaries, skill-gap, interview questions)
-      Sprint 7: analytics_router, reports_router
+    health_router is mounted at root (GET /, GET /health, GET /api/v1/health/detailed).
+    All v1 feature routers are unified via api_router under settings.API_V1_PREFIX.
     """
+    from app.api.v1.api import api_router
     from app.api.v1.health import router as health_router
-    from app.api.v1.jobs import router as jobs_router
-    from app.api.v1.jobs_status import router as jobs_status_router
-    from app.api.v1.candidates import router as candidates_router
-    from app.api.v1.resumes import router as resumes_router
-    from app.api.v1.rankings import router as rankings_router
-    from app.api.v1.auth import router as auth_router
-    from app.api.v1.users import router as users_router
-    from app.api.v1.ai import router as ai_router
 
     application.include_router(health_router)
-    application.include_router(jobs_router)
-    application.include_router(jobs_status_router)
-    application.include_router(candidates_router)
-    application.include_router(resumes_router)
-    application.include_router(rankings_router)
-    application.include_router(auth_router)
-    application.include_router(users_router)
-    application.include_router(ai_router, prefix="/api/v1/ai", tags=["AI Generation"])
+    application.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
 
 # ── Module-Level App Instance ──────────────────────────────────────────────────

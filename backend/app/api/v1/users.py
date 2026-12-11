@@ -10,7 +10,7 @@ from app.schemas.user import UserResponse, UserUpdate
 from app.services.user_service import UserService
 
 
-router = APIRouter(prefix="/api/v1/users", tags=["Users"])
+router = APIRouter(prefix="/users", tags=["Users"])
 
 
 @router.get(

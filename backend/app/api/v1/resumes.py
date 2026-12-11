@@ -7,12 +7,16 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_audit_log_service, require_roles
+from app.core.enums import UserRole
 from app.core.logging import get_logger
 from app.db.database import get_db
+from app.models.user import User
 from app.repositories.exceptions import NotFoundError
+from app.services.async_job_service import AsyncJobService
+from app.services.audit_log_service import AuditLogService
 from app.services.resume_service import ResumeService
 from app.services.storage_service import StorageBackend, get_storage_service
-from app.services.async_job_service import AsyncJobService
 from app.tasks.tasks import parse_resume_task
 
 logger = get_logger(__name__)
@@ -57,9 +61,11 @@ async def upload_resume(
     candidate_id: UUID = Form(...),
     file: UploadFile = File(...),
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.RECRUITER)),
     resume_service: ResumeService = Depends(get_resume_service),
     storage_service: StorageBackend = Depends(get_storage_service),
     async_job_service: AsyncJobService = Depends(get_async_job_service),
+    audit_service: AuditLogService = Depends(get_audit_log_service),
 ) -> ResumeCreateResponse:
     logger.info("upload_resume_request_received", candidate_id=str(candidate_id), file_name=file.filename)
     
@@ -102,6 +108,14 @@ async def upload_resume(
     }
     async_job = await async_job_service.create_job(db, job_data)
 
+    await audit_service.record_event(
+        db,
+        action="UPLOAD_RESUME",
+        entity_type="resume",
+        user_id=current_user.id,
+        entity_id=resume.id,
+    )
+
     # Dispatch to Celery
     background_tasks.add_task(
         parse_resume_task.apply_async,
@@ -118,6 +132,7 @@ async def list_resumes(
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.RECRUITER)),
     service: ResumeService = Depends(get_resume_service),
 ) -> list[ResumeResponse]:
     items, _ = await service.list_resumes(db, candidate_id=candidate_id, page=page, page_size=page_size)
@@ -128,10 +143,11 @@ async def list_resumes(
 async def get_resume(
     resume_id: UUID,
     db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.RECRUITER)),
     service: ResumeService = Depends(get_resume_service),
 ) -> ResumeResponse:
     try:
         resume = await service.get_resume(db, resume_id)
     except NotFoundError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.message)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
     return ResumeResponse.model_validate(resume)
