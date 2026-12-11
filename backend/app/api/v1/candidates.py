@@ -42,6 +42,43 @@ class CandidateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class CandidateResumeSummary(BaseModel):
+    id: UUID
+    file_name: str
+    file_url: str | None = None
+    file_type: str | None = None
+    file_size: int | None = None
+    parsing_status: str
+    uploaded_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CandidateScoreSummary(BaseModel):
+    id: UUID
+    job_id: UUID
+    job_title: str | None = None
+    skill_score: float | None = None
+    experience_score: float | None = None
+    education_score: float | None = None
+    semantic_score: float | None = None
+    ai_score: float | None = None
+    final_score: float | None = None
+    rank_position: int | None = None
+    matched_skills: list[str] | None = None
+    missing_skills: list[str] | None = None
+    recommendation: str | None = None
+    created_at: datetime | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CandidateDetailResponse(CandidateResponse):
+    skills: list[str] = Field(default_factory=list)
+    resumes: list[CandidateResumeSummary] = Field(default_factory=list)
+    scores: list[CandidateScoreSummary] = Field(default_factory=list)
+
+
 class CandidateCreateResponse(BaseModel):
     candidate_id: UUID
     status: str
@@ -77,7 +114,31 @@ async def list_candidates(
     return [CandidateResponse.model_validate(item) for item in items]
 
 
-@router.get("/{candidate_id}", response_model=CandidateResponse, status_code=status.HTTP_200_OK)
+@router.get("/search", response_model=list[CandidateResponse], status_code=status.HTTP_200_OK)
+async def search_candidates(
+    skill: str | None = Query(None, description="Filter by candidate skill name"),
+    min_experience: float | None = Query(None, ge=0, description="Minimum years of experience"),
+    q: str | None = Query(None, description="Search full_name or email (case-insensitive)"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+    _current_user: User = Depends(
+        require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
+    ),
+    service: CandidateService = Depends(get_candidate_service),
+) -> list[CandidateResponse]:
+    items, _ = await service.search_candidates(
+        db,
+        skill=skill,
+        min_experience=min_experience,
+        q=q,
+        page=page,
+        page_size=page_size,
+    )
+    return [CandidateResponse.model_validate(item) for item in items]
+
+
+@router.get("/{candidate_id}", response_model=CandidateDetailResponse, status_code=status.HTTP_200_OK)
 async def get_candidate(
     candidate_id: UUID,
     db: AsyncSession = Depends(get_db),
@@ -85,9 +146,16 @@ async def get_candidate(
         require_roles(UserRole.ADMIN, UserRole.RECRUITER, UserRole.HIRING_MANAGER)
     ),
     service: CandidateService = Depends(get_candidate_service),
-) -> CandidateResponse:
+) -> CandidateDetailResponse:
     try:
-        candidate = await service.get_candidate(db, candidate_id)
+        detail = await service.get_candidate_detail(db, candidate_id)
     except NotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message)
-    return CandidateResponse.model_validate(candidate)
+
+    base_data = CandidateResponse.model_validate(detail["candidate"]).model_dump()
+    return CandidateDetailResponse(
+        **base_data,
+        skills=detail["skills"],
+        resumes=[CandidateResumeSummary.model_validate(item) for item in detail["resumes"]],
+        scores=[CandidateScoreSummary.model_validate(item) for item in detail["scores"]],
+    )
