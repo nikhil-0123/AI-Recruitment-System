@@ -8,7 +8,7 @@
 
 **Current Phase:** V1 Complete (Milestones M0–M4)
 
-**Version:** v0.5.0
+**Version:** v1.0.0
 
 **Development Status:**
 
