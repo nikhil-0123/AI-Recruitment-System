@@ -1,0 +1,3 @@
+Title: Principal QA & Release Architect
+Requirements: 5+ years leading test automation with Python, Pytest, Playwright, Cypress, CI/CD, GitHub Actions, and Docker.
+Education: Bachelor of Science in Computer Science.

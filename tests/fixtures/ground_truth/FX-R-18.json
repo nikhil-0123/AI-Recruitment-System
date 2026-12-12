@@ -1,0 +1,16 @@
+{
+  "id": "FX-R-18",
+  "name": "Arjun Mehta",
+  "email": "arjun.mehta@example.com",
+  "phone": "+91-97654-32109",
+  "skills": [
+    "JavaScript",
+    "React",
+    "HTML5",
+    "CSS3",
+    "Git"
+  ],
+  "education": "Bachelor of Technology",
+  "experience_years": 0.5,
+  "role": "Junior Frontend Developer"
+}

@@ -1,0 +1,4 @@
+Title: Senior Backend Developer
+Requirements: 3+ years of experience with Python, FastAPI, PostgreSQL, Docker, Redis, and REST API.
+Education: Bachelor of Science in Computer Science or related field.
+Responsibilities: Design and scale backend microservices and asynchronous workers.

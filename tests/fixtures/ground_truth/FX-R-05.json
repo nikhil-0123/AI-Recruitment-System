@@ -1,0 +1,33 @@
+{
+  "id": "FX-R-05",
+  "name": "Daniel Kim",
+  "email": "daniel.kim@example.com",
+  "phone": "+1-206-555-0147",
+  "skills": [
+    "Python",
+    "Go",
+    "Bash",
+    "Linux",
+    "AWS",
+    "Azure",
+    "GCP",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "Ansible",
+    "Jenkins",
+    "GitHub Actions",
+    "GitLab CI",
+    "CI/CD",
+    "Nginx",
+    "Helm",
+    "Prometheus",
+    "Grafana",
+    "PostgreSQL",
+    "Redis",
+    "Git"
+  ],
+  "education": "Bachelor of Engineering",
+  "experience_years": 7.0,
+  "role": "DevOps Platform Engineer"
+}

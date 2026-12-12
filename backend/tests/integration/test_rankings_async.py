@@ -4,17 +4,19 @@ import pytest
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import UserRole
 from app.models.job import Job
 from app.models.candidate import Candidate
 from app.models.async_job import AsyncJob
 from app.models.candidate_score import CandidateScore
 from app.models.user import User
+from app.services.audit_log_service import AuditLogService
 
 
 @pytest.mark.asyncio
 async def test_generate_ranking_creates_async_job_and_queues(async_session: AsyncSession, monkeypatch) -> None:
     # create user/candidate/job
-    user = User(name="Test", email="t@example.com", password_hash="x", role="RECRUITER")
+    user = User(name="Test", email="t@example.com", password_hash="x", role=UserRole.RECRUITER.value)
     async_session.add(user)
     await async_session.flush()
     job = Job(recruiter_id=user.id, title="SWE", description="desc")
@@ -45,7 +47,12 @@ async def test_generate_ranking_creates_async_job_and_queues(async_session: Asyn
 
     client_job_id = job.id
     # Call the router function directly
-    response = await rankings_module.generate_ranking(client_job_id, db=async_session)
+    response = await rankings_module.generate_ranking(
+        client_job_id,
+        db=async_session,
+        current_user=user,
+        audit_service=AuditLogService(),
+    )
     assert response["success"] is True
     data = response["data"]
     # Async job should be created
@@ -65,7 +72,7 @@ async def test_generate_ranking_creates_async_job_and_queues(async_session: Asyn
 @pytest.mark.asyncio
 async def test_duplicate_generate_ranking_returns_existing(async_session: AsyncSession, monkeypatch) -> None:
     # create job
-    user = User(name="Test2", email="t2@example.com", password_hash="x", role="RECRUITER")
+    user = User(name="Test2", email="t2@example.com", password_hash="x", role=UserRole.RECRUITER.value)
     async_session.add(user)
     await async_session.flush()
     job = Job(recruiter_id=user.id, title="SWE2", description="desc")
@@ -78,7 +85,12 @@ async def test_duplicate_generate_ranking_returns_existing(async_session: AsyncS
     await async_session.flush()
 
     import app.api.v1.rankings as rankings_module
-    resp = await rankings_module.generate_ranking(job.id, db=async_session)
+    resp = await rankings_module.generate_ranking(
+        job.id,
+        db=async_session,
+        current_user=user,
+        audit_service=AuditLogService(),
+    )
     assert resp["success"] is True
     assert resp["message"] == "Job already queued"
     assert resp["data"]["job_id"] == existing.id

@@ -61,7 +61,7 @@ async def main():
                 "experience_required": 3,
                 "education_required": "Master"
             }
-            res = await client.post("/jobs", json=job_payload, headers=headers)
+            res = await client.post("/api/v1/jobs", json=job_payload, headers=headers)
             job_id = res.json().get("job_id") if res.status_code == 201 else None
             log_report("Create Job with JPD26", res.status_code == 201, res.text, time.time() - t0)
             
@@ -71,7 +71,7 @@ async def main():
 
             # 4. Create Candidate
             t0 = time.time()
-            res = await client.post("/candidates", json={"full_name": "QA Candidate", "email": f"cand_{uuid4()}@example.com"}, headers=headers)
+            res = await client.post("/api/v1/candidates", json={"full_name": "QA Candidate", "email": f"cand_{uuid4()}@example.com"}, headers=headers)
             candidate_id = res.json().get("candidate_id") if res.status_code == 201 else None
             log_report("Create Candidate", res.status_code == 201, res.text, time.time() - t0)
             
@@ -84,7 +84,7 @@ async def main():
             with open(RESUME_PATH, "rb") as f:
                 files = {"file": ("sample_resume.pdf", f, "application/pdf")}
                 data = {"candidate_id": candidate_id}
-                res = await client.post("/resumes/upload", data=data, files=files, headers=headers)
+                res = await client.post("/api/v1/resumes/upload", data=data, files=files, headers=headers)
             resume_id = res.json().get("resume_id") if res.status_code == 202 else None
             log_report("Upload Resume", res.status_code == 202, res.text, time.time() - t0)
             
@@ -92,7 +92,7 @@ async def main():
             t0 = time.time()
             parsed = False
             for _ in range(15):
-                res = await client.get(f"/resumes/{resume_id}", headers=headers)
+                res = await client.get(f"/api/v1/resumes/{resume_id}", headers=headers)
                 if res.status_code == 200 and res.json().get("parsing_status") == "COMPLETED":
                     parsed = True
                     break
@@ -103,14 +103,14 @@ async def main():
             
             # 7. Generate Ranking
             t0 = time.time()
-            res = await client.post(f"/rankings/generate/{job_id}", headers=headers)
+            res = await client.post(f"/api/v1/rankings/generate/{job_id}", headers=headers)
             log_report("Trigger Ranking Generation", res.status_code == 202, res.text, time.time() - t0)
             
             # Verify Ranking
             t0 = time.time()
             ranked = False
             for _ in range(15):
-                res = await client.get(f"/rankings/{job_id}", headers=headers)
+                res = await client.get(f"/api/v1/rankings/{job_id}", headers=headers)
                 if res.status_code == 200 and len(res.json()) > 0:
                     ranked = True
                     break

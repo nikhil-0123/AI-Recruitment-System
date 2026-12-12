@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-12",
+  "name": "Vikram Desai",
+  "email": "vikram.desai@example.com",
+  "phone": "+91-99001-22334",
+  "skills": [
+    "AWS",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "CI/CD",
+    "Prometheus",
+    "Grafana",
+    "Linux"
+  ],
+  "education": "Master of Science",
+  "experience_years": 6.0,
+  "role": "Cloud DevOps Engineer"
+}

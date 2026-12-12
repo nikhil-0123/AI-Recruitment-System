@@ -20,7 +20,9 @@ try:
     celery_app.conf.task_ignore_result = False
     celery_app.conf.task_default_queue = "ai"
     celery_app.conf.task_routes = {
-        "*": {"queue": "ai"}
+        "app.tasks.generate_report": {"queue": "exports"},
+        "app.tasks.parse_resume": {"queue": "ai"},
+        "*": {"queue": "ai"},
     }
     logger.info("celery_app_initialized", broker=settings.CELERY_BROKER_URL)
 except Exception as exc:  # Celery may not be installed in dev/test env

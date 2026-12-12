@@ -1,0 +1,56 @@
+{
+  "scenario_id": "FX-RK-05",
+  "job_id": "FX-JD-01",
+  "job_title": "Senior Backend Developer (Tie Handling)",
+  "required_skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "Redis"
+  ],
+  "experience_required": 3,
+  "education_required": "Bachelor of Science",
+  "expected_top_candidate": "FX-R-TIE-A",
+  "candidates": [
+    {
+      "candidate_id": "FX-R-TIE-C",
+      "name": "Charlie Tie",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Redis"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-TIE-A",
+      "name": "Alice Tie",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Redis"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    },
+    {
+      "candidate_id": "FX-R-TIE-B",
+      "name": "Bob Tie",
+      "skills": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Redis"
+      ],
+      "experience_years": 4.0,
+      "education": "Bachelor of Science"
+    }
+  ]
+}

@@ -7,7 +7,9 @@ from .pagination import PageParams, PaginatedResult
 from .resume_repository import ResumeRepository
 from .skill_repository import SkillRepository
 from .candidate_skill_repository import CandidateSkillRepository
+from .interview_question_repository import InterviewQuestionRepository
 from .job_skill_repository import JobSkillRepository
+from .report_repository import ReportRepository
 from .sort import SortOrder, SortParams
 
 __all__ = [
@@ -21,8 +23,10 @@ __all__ = [
     "FilterParams",
     "CandidateRepository",
     "CandidateSkillRepository",
+    "InterviewQuestionRepository",
     "JobRepository",
     "JobSkillRepository",
+    "ReportRepository",
     "ResumeRepository",
     "SkillRepository",
     "SortOrder",

@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-16",
+  "name": "Lucas Moreau",
+  "email": "lucas.moreau@example.com",
+  "phone": "+1-415-555-0198",
+  "skills": [
+    "Go",
+    "Rust",
+    "C++",
+    "Linux",
+    "Docker",
+    "Kubernetes",
+    "gRPC",
+    "PostgreSQL"
+  ],
+  "education": "Master of Engineering",
+  "experience_years": 6.0,
+  "role": "Rust & Go Systems Engineer"
+}

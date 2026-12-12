@@ -1,0 +1,11 @@
+{
+  "id": "FX-JD-06",
+  "title": "Minimal Backend Role",
+  "role_type": "Minimal JD",
+  "experience_required": 1,
+  "education_required": "Bachelor",
+  "skills": [
+    "Python",
+    "Git"
+  ]
+}

@@ -1,0 +1,4 @@
+Title: Frontend Developer
+Requirements: 2+ years building web applications using TypeScript, React, HTML5, CSS3, Redux, and Jest.
+Education: Bachelor of Science or equivalent.
+Responsibilities: Build responsive UI components and maintain frontend test coverage.

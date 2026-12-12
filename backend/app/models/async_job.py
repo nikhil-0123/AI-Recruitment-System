@@ -41,7 +41,7 @@ class AsyncJob(Base):
     entity_type: Mapped[str | None] = mapped_column(String(50), nullable=True)
     entity_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     celery_task_id: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default=AsyncJobStatus.PENDING.value)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default=AsyncJobStatus.PENDING.value)
     priority: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=3)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)

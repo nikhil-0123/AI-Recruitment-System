@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-13",
+  "name": "Olivia Martinez",
+  "email": "olivia.martinez@example.com",
+  "phone": "+1-305-555-0177",
+  "skills": [
+    "JavaScript",
+    "TypeScript",
+    "React",
+    "Node.js",
+    "Express.js",
+    "MongoDB",
+    "Docker",
+    "Git"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 3.0,
+  "role": "Fullstack Developer"
+}

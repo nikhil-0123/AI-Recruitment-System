@@ -1,0 +1,17 @@
+{
+  "id": "FX-R-01",
+  "name": "Aarav Sharma",
+  "email": "aarav.sharma@example.com",
+  "phone": "+1-555-234-5678",
+  "skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "Redis",
+    "Git"
+  ],
+  "education": "Bachelor of Science",
+  "experience_years": 4.0,
+  "role": "Backend Engineer"
+}

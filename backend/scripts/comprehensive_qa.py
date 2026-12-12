@@ -98,7 +98,6 @@ async def main():
         })
         
         token = res.json().get("access_token") if res and res.status_code == 200 else None
-        refresh = res.json().get("refresh_token") if res and res.status_code == 200 else None
         
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         
@@ -116,12 +115,12 @@ async def main():
             "location": "Remote",
             "description": "QA tester job."
         }
-        res, _ = await test_endpoint(client, "Create Job", "POST", "/jobs", json=job_payload, headers=headers)
+        res, _ = await test_endpoint(client, "Create Job", "POST", "/api/v1/jobs", json=job_payload, headers=headers)
         job_id = res.json().get("id") if res and res.status_code == 201 else None
         
-        await test_endpoint(client, "List Jobs", "GET", "/jobs", headers=headers)
+        await test_endpoint(client, "List Jobs", "GET", "/api/v1/jobs", headers=headers)
         if job_id:
-            await test_endpoint(client, "Get Job", "GET", f"/jobs/{job_id}", headers=headers)
+            await test_endpoint(client, "Get Job", "GET", f"/api/v1/jobs/{job_id}", headers=headers)
         
         # Candidates
         c_payload = {
@@ -129,32 +128,32 @@ async def main():
             "last_name": "One",
             "email": "cand1@example.com"
         }
-        res, _ = await test_endpoint(client, "Create Candidate", "POST", "/candidates", json=c_payload, headers=headers)
+        res, _ = await test_endpoint(client, "Create Candidate", "POST", "/api/v1/candidates", json=c_payload, headers=headers)
         candidate_id = res.json().get("id") if res and res.status_code == 201 else None
         
-        await test_endpoint(client, "List Candidates", "GET", "/candidates", headers=headers)
+        await test_endpoint(client, "List Candidates", "GET", "/api/v1/candidates", headers=headers)
         if candidate_id:
-            await test_endpoint(client, "Get Candidate", "GET", f"/candidates/{candidate_id}", headers=headers)
+            await test_endpoint(client, "Get Candidate", "GET", f"/api/v1/candidates/{candidate_id}", headers=headers)
         
         # Upload resume
         resume_path = r"D:\Projects\AI-Recruitment-System\tests\fixtures\resumes\sample_resume.pdf"
         resume_id = None
         if os.path.exists(resume_path) and candidate_id:
             with open(resume_path, "rb") as f:
-                res, _ = await test_endpoint(client, "Upload Resume", "POST", "/resumes/upload", data={"candidate_id": candidate_id}, files={"file": ("sample_resume.pdf", f, "application/pdf")}, headers=headers)
+                res, _ = await test_endpoint(client, "Upload Resume", "POST", "/api/v1/resumes/upload", data={"candidate_id": candidate_id}, files={"file": ("sample_resume.pdf", f, "application/pdf")}, headers=headers)
                 resume_id = res.json().get("id") if res and res.status_code == 201 else None
         
-        await test_endpoint(client, "List Resumes", "GET", "/resumes", headers=headers)
+        await test_endpoint(client, "List Resumes", "GET", "/api/v1/resumes", headers=headers)
         if resume_id:
-            await test_endpoint(client, "Get Resume", "GET", f"/resumes/{resume_id}", headers=headers)
+            await test_endpoint(client, "Get Resume", "GET", f"/api/v1/resumes/{resume_id}", headers=headers)
         
         # Generate Ranking
         if job_id:
-            await test_endpoint(client, "Generate Ranking", "POST", f"/rankings/generate/{job_id}", headers=headers)
+            await test_endpoint(client, "Generate Ranking", "POST", f"/api/v1/rankings/generate/{job_id}", headers=headers)
             await asyncio.sleep(2)
-            await test_endpoint(client, "Get Rankings", "GET", f"/rankings/{job_id}", headers=headers)
+            await test_endpoint(client, "Get Rankings", "GET", f"/api/v1/rankings/{job_id}", headers=headers)
             if candidate_id:
-                await test_endpoint(client, "Get Score Breakdown", "GET", f"/rankings/{job_id}/{candidate_id}", headers=headers)
+                await test_endpoint(client, "Get Score Breakdown", "GET", f"/api/v1/rankings/{job_id}/{candidate_id}", headers=headers)
                 
         # AI Generation
         if candidate_id and job_id:

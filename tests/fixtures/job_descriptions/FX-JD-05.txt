@@ -1,0 +1,4 @@
+Title: Full Stack Engineer
+Requirements: 4+ years across frontend and backend: TypeScript, React, Next.js, Node.js, PostgreSQL, Docker, AWS, GraphQL, and Git.
+Education: Bachelor of Science in Computer Science.
+Responsibilities: Own end-to-end feature delivery from UI to database.

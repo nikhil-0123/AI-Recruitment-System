@@ -1,0 +1,19 @@
+{
+  "id": "FX-R-04",
+  "name": "Priya Nair",
+  "email": "priya.nair@example.com",
+  "phone": "+91-98765-43210",
+  "skills": [
+    "Python",
+    "SQL",
+    "Machine Learning",
+    "Data Science",
+    "PyTorch",
+    "Scikit-learn",
+    "Pandas",
+    "NumPy"
+  ],
+  "education": "Master of Technology",
+  "experience_years": 5.0,
+  "role": "Data Scientist"
+}

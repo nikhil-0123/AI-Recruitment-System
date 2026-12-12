@@ -18,6 +18,8 @@ from app.models.candidate_score import CandidateScore
 from app.models.audit_log import AuditLog
 from app.models.ai_summary import AISummary
 from app.models.async_job import AsyncJob
+from app.models.interview_question import InterviewQuestion
+from app.models.report import Report
 
 __all__ = [
     "Base",
@@ -34,4 +36,6 @@ __all__ = [
     "AuditLog",
     "AISummary",
     "AsyncJob",
+    "InterviewQuestion",
+    "Report",
 ]

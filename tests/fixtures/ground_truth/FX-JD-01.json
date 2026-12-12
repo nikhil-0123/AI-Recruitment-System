@@ -1,0 +1,15 @@
+{
+  "id": "FX-JD-01",
+  "title": "Senior Backend Developer",
+  "role_type": "Backend Developer",
+  "experience_required": 3,
+  "education_required": "Bachelor of Science",
+  "skills": [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "Redis",
+    "REST API"
+  ]
+}

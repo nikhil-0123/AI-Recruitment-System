@@ -1,0 +1,49 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 682 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+14 TL
+(Daniel Kim) Tj
+T* (daniel.kim@example.com | +1-206-555-0147) Tj
+T* (Summary) Tj
+T* (DevOps Platform Engineer with 7 years of experience in cloud infrastructure.) Tj
+T* (Technical Skills) Tj
+T* (Python, Go, Bash, Linux, AWS, Azure, GCP, Docker, Kubernetes, Terraform, Ansible) Tj
+T* (Jenkins, GitHub Actions, GitLab CI, CI/CD, Nginx, Helm, Prometheus, Grafana) Tj
+T* (PostgreSQL, Redis, Git) Tj
+T* (Experience) Tj
+T* (Principal SRE, InfraCloud \(Jan 2018 - Jan 2025\)) Tj
+T* (- Automated Kubernetes clusters with Terraform, Helm, and GitHub Actions.) Tj
+T* (Education) Tj
+T* (Bachelor of Engineering in Computer Engineering, Pacific Tech \(2017\)) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1044
+%%EOF
