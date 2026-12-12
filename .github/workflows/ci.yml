@@ -61,7 +61,7 @@ jobs:
           pip install ruff mypy
 
       - name: Run Ruff lint
-        run: ruff check backend ai_engine
+        run: ruff check --select E4,E7,E9,F backend ai_engine
 
       - name: Run Mypy type check
         working-directory: backend
