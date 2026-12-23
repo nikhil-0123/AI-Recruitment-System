@@ -143,37 +143,126 @@ cd AI-Recruitment-System
 
 ---
 
-## Backend
 
-```bash
+## Backend — Local Development
+
+### Prerequisites
+
+- Python 3.12
+- Git
+- Docker and Docker Compose
+- PostgreSQL 16 with pgvector
+- Redis 7
+
+### 1. Prepare the environment
+
+Run the following commands from the repository root using Windows PowerShell:
+
+```powershell
+Copy-Item .env.example backend/.env
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Open `backend/.env` and configure:
+
+- `SECRET_KEY` using the generated secret.
+- `POSTGRES_PASSWORD` using a unique local development password.
+- `DATABASE_URL` using the same database password.
+- `GEMINI_API_KEY` for Gemini-powered features. Do not assume all AI features work without a valid key.
+
+Never commit `backend/.env` or real credentials.
+
+### 2. Start PostgreSQL and Redis
+
+From the repository root:
+
+```powershell
+docker compose --env-file backend/.env -f deployment/docker-compose.yml up -d db redis
+```
+
+Check service status:
+
+```powershell
+docker compose -f deployment/docker-compose.yml ps
+```
+
+PostgreSQL is exposed on port `5433` and Redis on port `6379`.
+
+Use a trusted local development environment. Do not expose these services to the public internet.
+
+### 3. Install backend dependencies
+
+```powershell
 cd backend
 
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 
-# Windows
-.venv\Scripts\activate
-
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-pip install -e ../ai_engine
 ```
 
-Run FastAPI Server:
+For Linux or macOS, activate the environment using:
 
 ```bash
+source .venv/bin/activate
+```
+
+### 4. Apply database migrations
+
+From the backend directory:
+
+```powershell
+alembic upgrade head
+alembic current
+```
+
+### 5. Start the backend API
+
+```powershell
 uvicorn app.main:app --reload
 ```
 
-Run Celery Worker:
+Available endpoints:
 
-```bash
-# Linux/macOS
-celery -A app.tasks.celery_app worker -Q default,ai --loglevel=info
+- API: http://localhost:8000
+- Swagger documentation: http://localhost:8000/docs
+- Health check: http://localhost:8000/health
 
-# Windows
-celery -A app.tasks.celery_app worker -P solo -Q default,ai --loglevel=info
+Verify the health endpoint:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/health
 ```
 
+### 6. Start the Celery worker
+
+Open another terminal, navigate to the backend directory and activate the virtual environment.
+
+Windows:
+
+```powershell
+celery -A app.tasks.celery_app worker -P solo -Q default,ai,exports --loglevel=info
+```
+
+Linux or macOS:
+
+```bash
+celery -A app.tasks.celery_app worker -Q default,ai,exports --loglevel=info
+```
+
+### 7. Validate the installation
+
+- Confirm the database and Redis services are running.
+- Confirm Alembic migrations completed.
+- Confirm the backend health endpoint responds.
+- Confirm the Celery worker connects to Redis.
+- Use synthetic resume and candidate data for testing.
+
+Never use production credentials or real candidate records during local testing.
+
 ---
+
 
 ## Frontend
 
