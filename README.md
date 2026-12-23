@@ -324,12 +324,11 @@ Milestones M0–M4 (V1) are complete across the backend API, AI engine, async Ce
 
 ## License
 
-This project is currently under active development.
+Copyright © 2026 Nikhil Chaugule.
 
-Copyright © 2026 Nikhil Chaugule. All rights reserved.
+ARAS is licensed under the Apache License, Version 2.0 (Apache-2.0). See the [LICENSE](LICENSE) file for the full license text.
 
-No license has been granted at this stage.
-Licensing terms will be finalized before the first public release.
+Third-party components remain subject to their respective licenses and notices.
 
 ---
 
