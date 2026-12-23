@@ -20,13 +20,17 @@ This document defines the development workflow, coding standards, Git strategy, 
 
 Development follows the approved roadmap.
 
-Current Development Phase:
+Current development phase: V1.0.0 is documented as complete (milestones M0–M4). Post-V1 work includes quality, deployment hardening, bug fixes, documentation, and review of proposed enhancements.
 
-- Frontend Features Integration
-- Candidate Dashboard
-- Recruiter Dashboard
+## First contribution
 
-Focus on transitioning from backend processing to frontend user interfaces.
+1. Read the [README](README.md) and check the [open issues](https://github.com/nikhil-0123/AI-Recruitment-System/issues) for existing work.
+2. Discuss non-trivial changes in an issue before implementing them. Do not assume an issue is assigned until a maintainer confirms.
+3. Fork the repository, clone your fork, and create a focused branch from `develop` unless the maintainer requests another base.
+4. Follow the setup instructions in the README. Use synthetic test data only.
+5. Run the relevant tests and lint checks below, then open a pull request against `develop` with reproduction steps or validation evidence.
+
+Do not create duplicate or trivial issues or automated PRs just to increase activity metrics.
 
 ---
 
@@ -205,8 +209,27 @@ Minimum requirements:
 
 - Unit tests
 - Integration tests (when applicable)
+- Regression tests for bug fixes
 
-Tests must pass before merging.
+Run the relevant commands from their respective directories:
+
+```bash
+# backend/
+pytest tests/unit
+pytest tests/integration
+ruff check .
+mypy .
+
+# ai_engine/
+pytest tests
+
+# frontend/
+npm run test
+npm run lint
+npm run build
+```
+
+Backend integration tests need a running PostgreSQL + pgvector instance (see the README). State any skipped checks and dependencies in your PR. Tests must pass before merging.
 
 ---
 
@@ -251,7 +274,7 @@ Never commit:
 - Tokens
 - Database credentials
 
-Use `.env.example` for configuration templates.
+Use `.env.example` for configuration templates. Never include real resumes, personal candidate information, private job data, or production logs. Use fabricated fixtures, redact secrets and personal data, and report vulnerabilities using [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -291,24 +314,6 @@ Only merge into `main` after:
 
 # Current Status
 
-Completed
+ARAS v1.0.0 is documented in the [README](README.md). See the repository documentation and open issues for the latest scope and priorities.
 
-✔ Project Foundation
-✔ Backend Architecture
-✔ Database Layer
-✔ Authentication & User Management
-✔ Core APIs
-✔ Async Processing Pipeline
-✔ AI Services (Skill Gap, Gemini Summaries, Interviews)
-✔ End-to-End Validation
-✔ Frontend Integration & Foundation
-✔ UI/UX Design System Implementation
-✔ Authentication & Routing Components
-
-Current focus:
-
-• Jobs & Candidates Modules
-• React Query Data Fetching
-• AI Resume UI Integration
-
----
+By submitting contributions, you agree that your original contributions are licensed under the [Apache License 2.0](LICENSE), and you confirm that you have the right to submit them. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).

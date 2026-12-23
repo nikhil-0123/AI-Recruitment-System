@@ -227,7 +227,16 @@ feature/*
 fix/*
 ```
 
-Follow the guidelines in **CONTRIBUTING.md**.
+Follow the [contribution guide](CONTRIBUTING.md) before opening a pull request.
+
+## Community
+
+- [Report bugs or request features](https://github.com/nikhil-0123/AI-Recruitment-System/issues/new/choose)
+- [Contribution guide](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md) — report vulnerabilities privately, not in public issues.
+
+Use synthetic resumes and job descriptions when reporting or testing issues. Never upload real candidate data, credentials, or confidential hiring records.
 
 ---
 
