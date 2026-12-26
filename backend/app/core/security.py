@@ -1,7 +1,9 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from jose import JWTError as JWTError, ExpiredSignatureError as ExpiredSignatureError, jwt
+import jwt
+from jwt.exceptions import ExpiredSignatureError as ExpiredSignatureError
+from jwt.exceptions import InvalidTokenError as JWTError
 from passlib.context import CryptContext
 
 from app.core.config import settings
@@ -57,7 +59,10 @@ def create_refresh_token(
 def decode_access_token(token: str) -> dict[str, Any]:
     """Decodes and validates a JWT access token, enforcing type."""
     payload = jwt.decode(
-        token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        token,
+        settings.SECRET_KEY,
+        algorithms=[settings.ALGORITHM],
+        options={"require": ["exp", "sub", "type"]},
     )
     if payload.get("type") != "access":
         raise JWTError("Invalid token type")
@@ -67,7 +72,10 @@ def decode_access_token(token: str) -> dict[str, Any]:
 def decode_refresh_token(token: str) -> dict[str, Any]:
     """Decodes and validates a JWT refresh token, enforcing type."""
     payload = jwt.decode(
-        token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        token,
+        settings.SECRET_KEY,
+        algorithms=[settings.ALGORITHM],
+        options={"require": ["exp", "sub", "type"]},
     )
     if payload.get("type") != "refresh":
         raise JWTError("Invalid token type")
