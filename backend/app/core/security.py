@@ -8,6 +8,18 @@ from passlib.context import CryptContext
 
 from app.core.config import settings
 
+# Preserve the public exception and token helper interface for callers.
+__all__ = [
+    "JWTError",
+    "ExpiredSignatureError",
+    "get_password_hash",
+    "verify_password",
+    "create_access_token",
+    "create_refresh_token",
+    "decode_access_token",
+    "decode_refresh_token",
+]
+
 # Password hashing context
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
