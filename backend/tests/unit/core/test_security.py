@@ -1,6 +1,9 @@
 import pytest
-from datetime import timedelta
-from jose import ExpiredSignatureError, JWTError
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from app.core.config import settings
+from app.core.security import ExpiredSignatureError, JWTError
 from app.core.security import (
     get_password_hash,
     verify_password,
@@ -109,3 +112,39 @@ def test_decode_refresh_token_rejects_access_token():
     
     with pytest.raises(JWTError, match="Invalid token type"):
         decode_refresh_token(token)
+
+@pytest.mark.parametrize("token_type,decode", [
+    ("access", decode_access_token),
+    ("refresh", decode_refresh_token),
+])
+@pytest.mark.parametrize("claim", ["exp", "sub", "type"])
+def test_decode_requires_claims(monkeypatch, token_type, decode, claim):
+    monkeypatch.setattr(settings, "ALGORITHM", "HS256")
+    monkeypatch.setattr(settings, "SECRET_KEY", "a" * 64)
+    payload = {
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+        "sub": "test-user",
+        "type": token_type,
+    }
+    del payload[claim]
+    token = jwt.encode(payload, settings.SECRET_KEY, algorithm="HS256")
+    with pytest.raises(JWTError):
+        decode(token)
+
+
+@pytest.mark.parametrize("token_type,decode", [
+    ("access", decode_access_token),
+    ("refresh", decode_refresh_token),
+])
+@pytest.mark.parametrize("key,algorithm", [("b" * 64, "HS256"), ("a" * 64, "HS384")])
+def test_decode_rejects_invalid_signature_or_algorithm(monkeypatch, token_type, decode, key, algorithm):
+    monkeypatch.setattr(settings, "ALGORITHM", "HS256")
+    monkeypatch.setattr(settings, "SECRET_KEY", "a" * 64)
+    payload = {
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+        "sub": "test-user",
+        "type": token_type,
+    }
+    token = jwt.encode(payload, key, algorithm=algorithm)
+    with pytest.raises(JWTError):
+        decode(token)
